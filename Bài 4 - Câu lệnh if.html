@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java Nhí - Buổi 4: Người Gác Cổng Thông Minh (if - else)</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #fff1f2 0%, #fff7ed 48%, #eff6ff 100%);
+      --primary: #ea580c;
+      --primary-dark: #c2410c;
+      --secondary: #0284c7;
+      --accent: #16a34a;
+      --purple: #7c3aed;
+      --danger: #dc2626;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --card-bg: #ffffff;
+      --radius: 18px;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      background: linear-gradient(120deg, #ea580c, #f97316, #0284c7);
+      color: white;
+      border-radius: 24px;
+      padding: 24px 32px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-title h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-title p {
+      font-size: 1.05rem;
+      opacity: 0.95;
+      margin-top: 4px;
+    }
+
+    .score-board {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-radius: 16px;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-weight: 700;
+    }
+
+    .sound-btn {
+      background: rgba(255, 255, 255, 0.25);
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      color: white;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .tab-btn {
+      background: white;
+      border: 3px solid transparent;
+      border-radius: 16px;
+      padding: 15px 12px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      transform: translateY(-2px);
+      color: var(--primary);
+      border-color: #fed7aa;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: #9a3412;
+      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.3);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      border: 1px solid rgba(226, 232, 240, 0.85);
+    }
+
+    .card-title {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .nav-tabs { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, #fff7ed, #ffedd5);
+      border: 2px dashed #fb923c;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .code-template {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 16px;
+      padding: 20px 24px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 1.05rem;
+      line-height: 1.65;
+      margin: 14px 0;
+      overflow-x: auto;
+    }
+
+    .kw { color: #fb923c; font-weight: 700; }
+    .cond { color: #38bdf8; font-weight: 700; }
+    .str { color: #4ade80; }
+    .cmt { color: #94a3b8; font-style: italic; }
+
+    .op-card {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .op-symbol {
+      background: #eff6ff;
+      color: #0284c7;
+      border: 2px solid #bae6fd;
+      font-family: 'Consolas', monospace;
+      font-size: 1.25rem;
+      font-weight: 800;
+      min-width: 56px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .demo-lab {
+      background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+      border: 2px solid #38bdf8;
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    input[type="text"], input[type="number"] {
+      flex: 1;
+      min-width: 200px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--accent); color: white; }
+    .btn-success:hover { background: #15803d; }
+    .btn-secondary { background: var(--secondary); color: white; }
+    .btn-outline { background: white; border: 2px solid #cbd5e1; color: var(--text-main); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Sample & IDE */
+    .ide-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .ide-layout { grid-template-columns: 1fr; }
+    }
+
+    .sample-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .pill-btn {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 2px solid #cbd5e1;
+      background: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-btn.active, .pill-btn:hover {
+      background: #fff7ed;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .editor-wrapper {
+      background: #0f172a;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #334155;
+    }
+
+    .editor-header {
+      background: #1e293b;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .dots { display: flex; gap: 6px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-r { background: #ef4444; }
+    .dot-y { background: #f59e0b; }
+    .dot-g { background: #10b981; }
+
+    textarea.code-area {
+      width: 100%;
+      min-height: 290px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border: none;
+      padding: 16px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.98rem;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+    }
+
+    .console-box {
+      background: #020617;
+      color: #4ade80;
+      font-family: 'Consolas', 'Courier New', monospace;
+      padding: 16px;
+      min-height: 220px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      font-size: 0.98rem;
+      line-height: 1.5;
+    }
+
+    .console-error {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+      border-left: 4px solid #ef4444;
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    .scanner-bar {
+      background: #1e293b;
+      padding: 12px;
+      border-top: 1px solid #334155;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .scanner-bar input {
+      background: #0f172a;
+      color: #38bdf8;
+      border: 1px solid #475569;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      min-width: 120px;
+    }
+
+    /* Accordion Exercises (No Hint, No Starter Code) */
+    .ex-accordion {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ex-acc-item {
+      border: 2px solid #e2e8f0;
+      border-radius: 15px;
+      background: #f8fafc;
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    .ex-acc-item.active {
+      border-color: var(--primary);
+      background: #fff7ed;
+    }
+
+    .ex-acc-item.done {
+      border-color: #22c55e;
+      background: #f0fdf4;
+    }
+
+    .ex-acc-header {
+      padding: 14px 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ex-acc-body {
+      display: none;
+      padding: 0 18px 16px 18px;
+      border-top: 1px dashed #fed7aa;
+      color: var(--text-main);
+      font-size: 0.97rem;
+    }
+
+    .ex-acc-item.active .ex-acc-body {
+      display: block;
+      padding-top: 12px;
+    }
+
+    .star-tag {
+      background: #fef3c7;
+      color: #b45309;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    /* Celebration Toast */
+    .celebration-modal {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-140%);
+      background: linear-gradient(120deg, #16a34a, #059669);
+      color: white;
+      padding: 16px 28px;
+      border-radius: 20px;
+      box-shadow: 0 18px 35px rgba(5, 150, 105, 0.38);
+      font-weight: 800;
+      font-size: 1.15rem;
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 3px solid #bbf7d0;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .celebration-modal.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Quiz */
+    .quiz-progress {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .q-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      background: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .q-dot.current {
+      border-color: var(--primary);
+      background: #fff7ed;
+      color: var(--primary-dark);
+      transform: scale(1.08);
+    }
+
+    .q-dot.correct {
+      background: var(--accent);
+      border-color: #15803d;
+      color: white;
+    }
+
+    .q-type-badge {
+      display: inline-block;
+      background: #ffedd5;
+      color: #c2410c;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 700px) {
+      .option-grid { grid-template-columns: 1fr; }
+    }
+
+    .opt-btn {
+      text-align: left;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .opt-btn:hover { border-color: var(--primary); background: #fff7ed; }
+    .opt-btn.is-correct { border-color: #15803d; background: #dcfce7; color: #166534; }
+    .opt-btn.is-wrong { border-color: #dc2626; background: #fee2e2; color: #991b1b; }
+
+    .bug-code-box {
+      background: #0f172a;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 14px;
+      font-family: 'Consolas', monospace;
+    }
+
+    .bug-line {
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: #e2e8f0;
+      cursor: pointer;
+      display: flex;
+      gap: 12px;
+      border: 2px solid transparent;
+      margin-bottom: 6px;
+    }
+
+    .bug-line:hover { background: #1e293b; border-color: #fb923c; }
+    .bug-line.picked-correct { background: rgba(34, 197, 94, 0.25); border-color: #22c55e; }
+    .bug-line.picked-wrong { background: rgba(239, 68, 68, 0.25); border-color: #ef4444; }
+
+    .match-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 16px;
+    }
+
+    .match-col { display: flex; flex-direction: column; gap: 10px; }
+
+    .match-card {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .match-card.selected { border-color: var(--primary); background: #ffedd5; }
+    .match-card.matched { border-color: #22c55e; background: #dcfce7; color: #166534; cursor: default; }
+
+    .feedback-banner {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .feedback-banner.show { display: block; }
+    .feedback-ok { background: #dcfce7; color: #166534; border: 2px solid #4ade80; }
+    .feedback-err { background: #fee2e2; color: #991b1b; border: 2px solid #f87171; }
+
+    .confetti {
+      position: fixed;
+      width: 11px;
+      height: 11px;
+      top: -12px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: fall 2.6s linear forwards;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="celebrationModal" class="celebration-modal">🏆 TUYỆT VỜI! EM ĐÃ GIẢI ĐÚNG BÀI TẬP!</div>
+
+  <div class="container">
+    <header>
+      <div class="header-title">
+        <h1>🛡️ JAVA NHÍ — BUỔI 4</h1>
+        <p>Người Gác Cổng Thông Minh &amp; Ngã Ba Quyết Định (<code>if - else</code>)</p>
+      </div>
+      <div class="score-board">
+        <div>⭐ Bài tập: <span id="exScore">0</span>/5</div>
+        <div>🏆 Ôn tập: <span id="quizScore">0</span>/10</div>
+        <button type="button" id="soundToggleBtn" class="sound-btn">🔊 Âm thanh: Bật</button>
+      </div>
+    </header>
+
+    <nav class="nav-tabs">
+      <button type="button" class="tab-btn active" data-tab="theory">📖 1. Lý thuyết trực quan</button>
+      <button type="button" class="tab-btn" data-tab="samples">💻 2. Chương trình mẫu</button>
+      <button type="button" class="tab-btn" data-tab="exercises">🚀 3. Thực hành tự lập (5)</button>
+      <button type="button" class="tab-btn" data-tab="quiz">🎯 4. Ôn tập &amp; Săn bọ (10)</button>
+    </nav>
+
+    <!-- ==================== TAB 1: LÝ THUYẾT ==================== -->
+    <section id="tab-theory" class="tab-panel active">
+      <div class="card">
+        <div class="card-title">🚦 Dạy máy tính biết "Suy nghĩ" và "Ra quyết định"</div>
+        <div class="hero-banner">
+          <svg width="130" height="110" viewBox="0 0 140 120" aria-hidden="true">
+            <rect x="58" y="65" width="24" height="48" rx="6" fill="#334155" />
+            <circle cx="70" cy="45" r="26" fill="#f97316" />
+            <polygon points="70,12 108,45 70,78 32,45" fill="#fbbf24" stroke="#b45309" stroke-width="3" />
+            <text x="70" y="50" text-anchor="middle" font-size="14" font-weight="bold" fill="#78350f">IF?</text>
+            <path d="M32 45 L10 45" stroke="#16a34a" stroke-width="5" stroke-linecap="round" />
+            <path d="M108 45 L130 45" stroke="#dc2626" stroke-width="5" stroke-linecap="round" />
+          </svg>
+          <div style="flex:1; min-width:250px;">
+            <p style="font-size:1.1rem; margin-bottom:8px;">
+              Hằng ngày em luôn đứng trước các ngã ba quyết định: <em>"<strong>Nếu</strong> trời mưa thì mang áo mưa, <strong>ngược lại</strong> thì đội mũ lưỡi trai"</em>.
+            </p>
+            <p>
+              Trong Java, cặp từ khóa <strong><code>if</code> (Nếu)</strong> và <strong><code>else</code> (Ngược lại)</strong> giúp chương trình trở thành một <strong>Người gác cổng thông minh</strong> biết tự kiểm tra điều kiện và chọn đường đi phù hợp!
+            </p>
+          </div>
+        </div>
+
+        <div class="code-template">
+          <span class="kw">if</span> (<span class="cond">chieuCao &gt;= 130</span>) {<br />
+          &nbsp;&nbsp;&nbsp;&nbsp;System.out.println(<span class="str">"Chuc mung! Moi ban len tau luon sieu toc!"</span>);<br />
+          } <span class="kw">else</span> {<br />
+          &nbsp;&nbsp;&nbsp;&nbsp;System.out.println(<span class="str">"Ban chua du chieu cao, moi sang khu nha bong nhe!"</span>);<br />
+          }
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚖️ 6 Phép so sánh của Người Gác Cổng</div>
+        <p style="margin-bottom:16px;">Để đặt câu hỏi cho <code>if (...)</code>, Java dùng 6 ký hiệu so sánh quen thuộc sau (lưu ý phép <strong>so sánh bằng</strong> phải dùng 2 dấu bằng <code>==</code>):</p>
+        <div class="grid-3">
+          <div class="op-card">
+            <div class="op-symbol">==</div>
+            <div><strong>Bằng nhau</strong><br /><span style="font-size:0.9rem; color:var(--text-muted);">Ví dụ: <code>matKhau == 1234</code></span></div>
+          </div>
+          <div class="op-card">
+            <div class="op-symbol">!=</div>
+            <div><strong>Khác nhau</strong><br /><span style="font-size:0.9rem; color:var(--text-muted);">Ví dụ: <code>diem != 0</code></span></div>
+          </div>
+          <div class="op-card">
+            <div class="op-symbol">&gt;</div>
+            <div><strong>Lớn hơn</strong><br /><span style="font-size:0.9rem; color:var(--text-muted);">Ví dụ: <code>tuoi &gt; 10</code></span></div>
+          </div>
+          <div class="op-card">
+            <div class="op-symbol">&lt;</div>
+            <div><strong>Nhỏ hơn</strong><br /><span style="font-size:0.9rem; color:var(--text-muted);">Ví dụ: <code>nhietDo &lt; 18</code></span></div>
+          </div>
+          <div class="op-card">
+            <div class="op-symbol">&gt;=</div>
+            <div><strong>Lớn hơn hoặc bằng</strong><br /><span style="font-size:0.9rem; color:var(--text-muted);">Ví dụ: <code>chieuCao &gt;= 130</code></span></div>
+          </div>
+          <div class="op-card">
+            <div class="op-symbol">&lt;=</div>
+            <div><strong>Nhỏ hơn hoặc bằng</strong><br /><span style="font-size:0.9rem; color:var(--text-muted);">Ví dụ: <code>tien &lt;= 50000</code></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card demo-lab">
+        <div class="card-title" style="color:#0369a1;">🎢 Thử nghiệm nhanh: Cổng soát vé Tàu lượn siêu tốc (≥ 130 cm)</div>
+        <p>Nhập chiều cao (cm) của một bạn nhỏ để xem câu lệnh <code>if - else</code> chọn nhánh nào:</p>
+        <div class="input-row">
+          <input type="number" id="heightDemoInput" value="135" min="50" max="220" />
+          <button type="button" class="btn btn-secondary" id="heightDemoBtn">🔍 Kiểm tra vé ngay</button>
+        </div>
+        <div id="heightDemoResult" style="background:#0f172a; color:#4ade80; padding:14px 18px; border-radius:12px; font-family:monospace; font-size:1.05rem;">
+          Điều kiện (135 >= 130) là ĐÚNG -> Chạy nhánh IF: "Chuc mung! Moi ban len tau luon sieu toc!"
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CHƯƠNG TRÌNH MẪU ==================== -->
+    <section id="tab-samples" class="tab-panel">
+      <div class="card">
+        <div class="card-title">💻 Khám phá 4 chương trình mẫu với <code>if - else</code></div>
+        <p style="margin-bottom:14px;">Chọn một chương trình mẫu bên dưới, bấm <strong>▶ Chạy Code</strong> rồi nhập số ở thanh bên dưới màn hình Console để thử các trường hợp khác nhau!</p>
+
+        <div class="sample-pills" id="samplePills">
+          <button type="button" class="pill-btn active" data-sample="vault">🔐 1. Két sắt kho báu</button>
+          <button type="button" class="pill-btn" data-sample="park">🎢 2. Soát vé tàu lượn</button>
+          <button type="button" class="pill-btn" data-sample="weather">🌤️ 3. Trạm dự báo thời tiết</button>
+          <button type="button" class="pill-btn" data-sample="boss">🐉 4. Đánh bại Rồng Lửa</button>
+        </div>
+
+        <div class="ide-layout">
+          <div class="editor-wrapper">
+            <div class="editor-header">
+              <div class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+              <span>NguoiGacCong.java</span>
+              <button type="button" class="btn btn-success" style="padding:6px 14px; font-size:0.9rem;" id="runSampleBtn">▶ Chạy Code</button>
+            </div>
+            <textarea id="sampleEditor" class="code-area" spellcheck="false"></textarea>
+          </div>
+
+          <div class="editor-wrapper">
+            <div class="editor-header">
+              <span>🖥️ Màn hình tương tác (Console)</span>
+              <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.8rem;" id="clearSampleBtn">Xóa</button>
+            </div>
+            <div id="sampleConsole" class="console-box">Bấm nút "▶ Chạy Code" để bắt đầu...</div>
+            <div id="sampleScannerBar" class="scanner-bar" style="display:none;">
+              <span style="color:#fbbf24; font-weight:700; font-size:0.9rem;">⌨️ Nhập số:</span>
+              <input type="text" id="sampleScannerInput" placeholder="Gõ số rồi bấm Gửi..." />
+              <button type="button" class="btn btn-primary" style="padding:7px 14px; font-size:0.88rem;" id="sampleScannerSend">Gửi</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: BÀI TẬP THỰC HÀNH (KHÔNG GỢI Ý, KHÔNG CODE MẪU) ==================== -->
+    <section id="tab-exercises" class="tab-panel">
+      <div class="card">
+        <div class="card-title">🚀 5 Thử thách thực chiến tự lập</div>
+        <p style="margin-bottom:18px;">
+          Bấm vào tên từng bài tập để mở yêu cầu chi tiết ngay bên dưới. Em hãy tự gõ toàn bộ chương trình Java (gồm <code>import java.util.Scanner;</code>, hàm <code>main</code> và <code>if - else</code>) rồi bấm <strong>✅ Nộp bài &amp; Chấm điểm</strong>!
+        </p>
+
+        <div class="ide-layout" style="grid-template-columns: 0.92fr 1.08fr;">
+          <!-- Danh sách 5 bài tập Accordion -->
+          <div class="ex-accordion" id="exAccordion"></div>
+
+          <!-- Khung viết code trống hoàn toàn -->
+          <div>
+            <div class="editor-wrapper" style="margin-bottom:14px;">
+              <div class="editor-header">
+                <div class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+                <span>BaiTapBuoi4.java</span>
+                <button type="button" class="btn btn-primary" style="padding:6px 14px; font-size:0.9rem;" id="gradeExBtn">✅ Nộp bài &amp; Chấm điểm</button>
+              </div>
+              <textarea id="exEditor" class="code-area" style="min-height:270px;" placeholder="// Tự gõ toàn bộ chương trình Java của em tại đây..." spellcheck="false"></textarea>
+            </div>
+
+            <div class="editor-wrapper">
+              <div class="editor-header">
+                <span>🧪 Kết quả chạy thử với các bộ kiểm tra tự động</span>
+              </div>
+              <div id="exConsole" class="console-box" style="min-height:145px;">Chọn 1 bài tập bên trái, viết code rồi bấm "Nộp bài &amp; Chấm điểm" nhé!</div>
+            </div>
+            <div id="exFeedback" class="feedback-banner"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ÔN TẬP & SĂN BỌ ==================== -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div class="card-title" style="margin-bottom:0;">🎯 Đấu trường Ôn tập &amp; Săn bọ (10 câu)</div>
+          <button type="button" class="btn btn-outline" style="padding:8px 14px; font-size:0.9rem;" id="resetQuizBtn">🔄 Làm lại từ đầu</button>
+        </div>
+
+        <div class="quiz-progress" id="quizProgress"></div>
+
+        <div style="background:#f8fafc; border:2px solid #e2e8f0; border-radius:18px; padding:24px;">
+          <span class="q-type-badge" id="qTypeBadge"></span>
+          <h3 id="qPrompt" style="font-size:1.22rem; margin-bottom:12px;"></h3>
+          <div id="qBody"></div>
+          <div id="qFeedback" class="feedback-banner"></div>
+
+          <div style="display:flex; justify-content:space-between; margin-top:20px;">
+            <button type="button" class="btn btn-outline" id="prevQBtn">⬅️ Câu trước</button>
+            <button type="button" class="btn btn-primary" id="nextQBtn">Câu tiếp theo ➡️</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      // ==================== 0. ÂM THANH CHIẾN THẮNG (WEB AUDIO API) ====================
+      let soundEnabled = true;
+      const soundToggleBtn = document.getElementById('soundToggleBtn');
+      soundToggleBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundToggleBtn.textContent = soundEnabled ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt';
+      });
+
+      function playVictorySound() {
+        if (!soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.11);
+            gain.gain.setValueAtTime(0.18, ctx.currentTime + idx * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.11 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.11);
+            osc.stop(ctx.currentTime + idx * 0.11 + 0.36);
+          });
+        } catch (e) {}
+      }
+
+      let celebrationTimer = null;
+      function triggerCelebration(msg) {
+        playVictorySound();
+        launchConfetti();
+        const modal = document.getElementById('celebrationModal');
+        modal.textContent = msg || '🏆 TUYỆT VỜI! EM ĐÃ HOÀN THÀNH XUẤT SẮC!';
+        modal.classList.add('show');
+        clearTimeout(celebrationTimer);
+        celebrationTimer = setTimeout(() => modal.classList.remove('show'), 3200);
+      }
+
+      function launchConfetti() {
+        const colors = ['#ea580c', '#facc15', '#16a34a', '#0284c7', '#a855f7', '#ec4899'];
+        for (let i = 0; i < 36; i++) {
+          const piece = document.createElement('div');
+          piece.className = 'confetti';
+          piece.style.left = Math.random() * 100 + 'vw';
+          piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          piece.style.animationDuration = (1.7 + Math.random() * 1.4) + 's';
+          document.body.appendChild(piece);
+          setTimeout(() => piece.remove(), 3200);
+        }
+      }
+
+      // ==================== 1. CHUYỂN TAB ====================
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          tabButtons.forEach((b) => b.classList.toggle('active', b.dataset.tab === target));
+          tabPanels.forEach((p) => p.classList.toggle('active', p.id === 'tab-' + target));
+        });
+      });
+
+      // ==================== 2. DEMO SOÁT VÉ (TAB 1) ====================
+      const heightDemoInput = document.getElementById('heightDemoInput');
+      const heightDemoResult = document.getElementById('heightDemoResult');
+      function updateHeightDemo() {
+        const h = Number(heightDemoInput.value) || 0;
+        if (h >= 130) {
+          heightDemoResult.style.color = '#4ade80';
+          heightDemoResult.textContent = `Điều kiện (${h} >= 130) là ĐÚNG -> Chạy nhánh IF: "Chuc mung! Moi ban len tau luon sieu toc!"`;
+        } else {
+          heightDemoResult.style.color = '#fbbf24';
+          heightDemoResult.textContent = `Điều kiện (${h} >= 130) là SAI -> Chạy nhánh ELSE: "Ban chua du chieu cao, moi sang khu nha bong nhe!"`;
+        }
+      }
+      document.getElementById('heightDemoBtn').addEventListener('click', updateHeightDemo);
+      heightDemoInput.addEventListener('input', updateHeightDemo);
+
+      // ==================== 3. TRÌNH THÔNG DỊCH JAVA HỖ TRỢ IF-ELSE & SCANNER ====================
+      function evalExpr(expr, vars) {
+        let e = expr.trim();
+        const varNames = Object.keys(vars).sort((a, b) => b.length - a.length);
+        for (const name of varNames) {
+          const val = typeof vars[name] === 'string' ? JSON.stringify(vars[name]) : vars[name];
+          e = e.replace(new RegExp('\\b' + name + '\\b', 'g'), val);
+        }
+        if (/[^0-9+\-*/%().<>=!&|\s"'a-zA-ZÀ-ỹ_:,!?]/.test(e)) {
+          throw new Error('Biểu thức chứa ký tự không hợp lệ: ' + expr);
+        }
+        return Function('"use strict"; return (' + e + ');')();
+      }
+
+      function executeJavaProgram(code, presetInputs) {
+        const errors = [];
+        const outputs = [];
+        const vars = {};
+        let inputQueue = presetInputs ? [...presetInputs] : null;
+        let waitingForInput = null;
+
+        const cleanLines = code.split('\n').map((l) => l.replace(/\/\/.*$/, '').trim());
+        const fullText = cleanLines.join('\n');
+
+        if (!fullText.includes('public static void main')) {
+          return { errors: ['Thiếu khung chương trình chính: public static void main(String[] args)'], outputs: [], waitingForInput: null };
+        }
+        if (!fullText.includes('if')) {
+          return { errors: ['Chương trình chưa sử dụng câu lệnh điều kiện if (...)'], outputs: [], waitingForInput: null };
+        }
+
+        let braces = 0;
+        for (const ch of fullText) {
+          if (ch === '{') braces++;
+          if (ch === '}') braces--;
+        }
+        if (braces !== 0) {
+          return { errors: ['Số dấu ngoặc nhọn mở { và đóng } chưa khớp nhau!'], outputs: [], waitingForInput: null };
+        }
+
+        const mainStart = fullText.indexOf('public static void main');
+        const bodyOpen = fullText.indexOf('{', mainStart);
+        const bodyClose = fullText.lastIndexOf('}');
+        const innerBody = fullText.slice(bodyOpen + 1, bodyClose).trim();
+        const statementsRaw = innerBody.replace(/\}\s*$/, '').trim();
+
+        let scannerVar = null;
+
+        function runBlock(blockText) {
+          let i = 0;
+          while (i < blockText.length) {
+            while (i < blockText.length && /\s/.test(blockText[i])) i++;
+            if (i >= blockText.length) break;
+
+            if (blockText.slice(i).startsWith('if') && /[\s(]/.test(blockText[i + 2] || '')) {
+              const condOpen = blockText.indexOf('(', i);
+              if (condOpen === -1) throw new Error('Thiếu dấu ngoặc tròn ( ) sau từ khóa if');
+              let depth = 0, condClose = -1;
+              for (let k = condOpen; k < blockText.length; k++) {
+                if (blockText[k] === '(') depth++;
+                if (blockText[k] === ')') {
+                  depth--;
+                  if (depth === 0) { condClose = k; break; }
+                }
+              }
+              if (condClose === -1) throw new Error('Chưa đóng ngoặc tròn ) của điều kiện if');
+              const condExpr = blockText.slice(condOpen + 1, condClose);
+
+              const ifBraceOpen = blockText.indexOf('{', condClose);
+              if (ifBraceOpen === -1) throw new Error('Thiếu dấu mở ngoặc nhọn { sau điều kiện if');
+              let bDepth = 0, ifBraceClose = -1;
+              for (let k = ifBraceOpen; k < blockText.length; k++) {
+                if (blockText[k] === '{') bDepth++;
+                if (blockText[k] === '}') {
+                  bDepth--;
+                  if (bDepth === 0) { ifBraceClose = k; break; }
+                }
+              }
+              if (ifBraceClose === -1) throw new Error('Thiếu dấu đóng ngoặc nhọn } của khối if');
+              const ifBody = blockText.slice(ifBraceOpen + 1, ifBraceClose);
+
+              let nextIdx = ifBraceClose + 1;
+              while (nextIdx < blockText.length && /\s/.test(blockText[nextIdx])) nextIdx++;
+
+              let elseBody = null;
+              if (blockText.slice(nextIdx).startsWith('else') && /[\s{]/.test(blockText[nextIdx + 4] || '')) {
+                const elseBraceOpen = blockText.indexOf('{', nextIdx);
+                if (elseBraceOpen === -1) throw new Error('Thiếu dấu mở ngoặc nhọn { sau từ khóa else');
+                let eDepth = 0, elseBraceClose = -1;
+                for (let k = elseBraceOpen; k < blockText.length; k++) {
+                  if (blockText[k] === '{') eDepth++;
+                  if (blockText[k] === '}') {
+                    eDepth--;
+                    if (eDepth === 0) { elseBraceClose = k; break; }
+                  }
+                }
+                if (elseBraceClose === -1) throw new Error('Thiếu dấu đóng ngoặc nhọn } của khối else');
+                elseBody = blockText.slice(elseBraceOpen + 1, elseBraceClose);
+                nextIdx = elseBraceClose + 1;
+              }
+
+              const condResult = Boolean(evalExpr(condExpr, vars));
+              if (condResult) {
+                runBlock(ifBody);
+              } else if (elseBody !== null) {
+                runBlock(elseBody);
+              }
+              i = nextIdx;
+              continue;
+            }
+
+            const semiIdx = blockText.indexOf(';', i);
+            if (semiIdx === -1) {
+              throw new Error('Thiếu dấu chấm phẩy (;) ở câu lệnh: ' + blockText.slice(i, i + 40));
+            }
+            const stmt = blockText.slice(i, semiIdx).trim();
+            i = semiIdx + 1;
+            if (!stmt) continue;
+
+            const scMatch = stmt.match(/^Scanner\s+([a-zA-Z_]\w*)\s*=\s*new\s+Scanner\s*\(\s*System\.in\s*\)$/);
+            if (scMatch) {
+              scannerVar = scMatch[1];
+              continue;
+            }
+
+            if (/^system\.out\.print/i.test(stmt) && !stmt.startsWith('System.')) {
+              throw new Error('Chữ "System" phải viết hoa chữ S đầu tiên nhé!');
+            }
+            const printMatch = stmt.match(/^System\.out\.(println|print)\s*\((.*)\)$/);
+            if (printMatch) {
+              const mode = printMatch[1];
+              const arg = printMatch[2].trim();
+              const val = arg === '' ? '' : String(evalExpr(arg, vars));
+              if (mode === 'println') {
+                outputs.push(val);
+              } else {
+                if (outputs.length === 0) outputs.push(val);
+                else outputs[outputs.length - 1] += val;
+              }
+              continue;
+            }
+
+            const declMatch = stmt.match(/^(int|double)\s+([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+            if (declMatch) {
+              const type = declMatch[1];
+              const vName = declMatch[2];
+              const rhs = declMatch[3].trim();
+              if (scannerVar && (rhs === `${scannerVar}.nextInt()` || rhs === `${scannerVar}.nextDouble()`)) {
+                if (!inputQueue || inputQueue.length === 0) {
+                  waitingForInput = { varName: vName, prompt: outputs[outputs.length - 1] || 'Nhập một số:' };
+                  return;
+                }
+                const rawVal = inputQueue.shift();
+                const numVal = Number(rawVal);
+                if (Number.isNaN(numVal)) throw new Error(`Giá trị "${rawVal}" không phải là số hợp lệ!`);
+                vars[vName] = type === 'int' ? Math.trunc(numVal) : numVal;
+              } else {
+                vars[vName] = Number(evalExpr(rhs, vars));
+              }
+              continue;
+            }
+
+            throw new Error('Không hiểu câu lệnh: ' + stmt + ';');
+          }
+        }
+
+        try {
+          runBlock(statementsRaw);
+        } catch (err) {
+          errors.push(err.message);
+        }
+
+        return { errors, outputs, waitingForInput };
+      }
+
+      // ==================== 4. CHƯƠNG TRÌNH MẪU (TAB 2) ====================
+      const samples = {
+        vault: `import java.util.Scanner;
+
+public class KetSatKhoBau {
+    public static void main(String[] args) {
+        Scanner banPhim = new Scanner(System.in);
+        System.out.print("Nhap mat ma kho bau (4 chu so): ");
+        int matMa = banPhim.nextInt();
+
+        if (matMa == 2026) {
+            System.out.println("CHINH XAC! Kho bau da mo, ban nhan duoc 1000 kim cuong!");
+        } else {
+            System.out.println("BAO DONG! Sai mat ma roi, canh cua da khoa chat!");
+        }
+    }
+}`,
+        park: `import java.util.Scanner;
+
+public class SoatVeCongVien {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Nhap chieu cao cua ban (cm): ");
+        int chieuCao = sc.nextInt();
+
+        if (chieuCao >= 130) {
+            System.out.println("Du dieu kien! Moi ban len tau luon sieu toc!");
+        } else {
+            System.out.println("Ban chua du 130cm, moi sang khu nha bong nhe!");
+        }
+    }
+}`,
+        weather: `import java.util.Scanner;
+
+public class DuBaoThoiTiet {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Nhap nhiet do hom nay (do C): ");
+        int nhietDo = sc.nextInt();
+
+        if (nhietDo < 20) {
+            System.out.println("Troi lanh day! Nho mac ao khoac am nhe!");
+        } else {
+            System.out.println("Troi mat me hoac nang am, mac ao phong thoai mai!");
+        }
+    }
+}`,
+        boss: `import java.util.Scanner;
+
+public class DanhBaiRongLua {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Nhap suc manh kiem cua ban: ");
+        int sucManh = sc.nextInt();
+
+        if (sucManh > 500) {
+            System.out.println("CHIEN THANG! Ban da danh bai Rong Lua va cuu cong chua!");
+        } else {
+            System.out.println("Chua du suc manh! Hay luyen tap them nhe hiep si!");
+        }
+    }
+}`
+      };
+
+      const sampleEditor = document.getElementById('sampleEditor');
+      const sampleConsole = document.getElementById('sampleConsole');
+      const sampleScannerBar = document.getElementById('sampleScannerBar');
+      const sampleScannerInput = document.getElementById('sampleScannerInput');
+      let currentSampleInputs = [];
+
+      sampleEditor.value = samples.vault;
+
+      document.querySelectorAll('#samplePills .pill-btn').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('#samplePills .pill-btn').forEach((p) => p.classList.remove('active'));
+          pill.classList.add('active');
+          sampleEditor.value = samples[pill.dataset.sample];
+          currentSampleInputs = [];
+          sampleScannerBar.style.display = 'none';
+          sampleConsole.className = 'console-box';
+          sampleConsole.textContent = 'Bấm nút "▶ Chạy Code" để bắt đầu...';
+        });
+      });
+
+      function runSampleInteractive() {
+        const res = executeJavaProgram(sampleEditor.value, currentSampleInputs);
+        if (res.errors.length > 0) {
+          sampleScannerBar.style.display = 'none';
+          sampleConsole.className = 'console-box console-error';
+          sampleConsole.textContent = '🐞 LỖI CHƯƠNG TRÌNH:\n' + res.errors.join('\n');
+          return;
+        }
+        sampleConsole.className = 'console-box';
+        sampleConsole.textContent = res.outputs.join('\n');
+        if (res.waitingForInput) {
+          sampleScannerBar.style.display = 'flex';
+          sampleScannerInput.value = '';
+          sampleScannerInput.focus();
+        } else {
+          sampleScannerBar.style.display = 'none';
+        }
+      }
+
+      document.getElementById('runSampleBtn').addEventListener('click', () => {
+        currentSampleInputs = [];
+        runSampleInteractive();
+      });
+
+      document.getElementById('sampleScannerSend').addEventListener('click', () => {
+        if (sampleScannerInput.value.trim() === '') return;
+        currentSampleInputs.push(sampleScannerInput.value.trim());
+        runSampleInteractive();
+      });
+
+      sampleScannerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('sampleScannerSend').click();
+        }
+      });
+
+      document.getElementById('clearSampleBtn').addEventListener('click', () => {
+        currentSampleInputs = [];
+        sampleScannerBar.style.display = 'none';
+        sampleConsole.className = 'console-box';
+        sampleConsole.textContent = '';
+      });
+
+      // ==================== 5. 5 BÀI TẬP TỰ LẬP (ACCORDION - KHÔNG GỢI Ý, KHÔNG CODE MẪU) ====================
+      const exercises = [
+        {
+          id: 0,
+          stars: '⭐',
+          title: 'Bài 1: Cổng soát vé Rạp chiếu phim (Đủ 10 tuổi)',
+          desc: 'Viết chương trình dùng Scanner nhập vào số tuổi của một bạn nhỏ (kiểu int). Nếu tuổi lớn hơn hoặc bằng 10 (tuoi >= 10), in ra thông báo được xem phim; ngược lại in ra thông báo chưa đủ tuổi.',
+          tests: [
+            { inputs: ['12'], expectBranch: 'if' },
+            { inputs: ['8'], expectBranch: 'else' }
+          ]
+        },
+        {
+          id: 1,
+          stars: '⭐',
+          title: 'Bài 2: Két sắt Bí mật của Thám tử (Mật mã 9999)',
+          desc: 'Viết chương trình nhập vào một mã số bí mật (kiểu int). Nếu mã số nhập vào bằng đúng 9999, in ra thông báo mở két thành công; ngược lại in ra thông báo sai mật mã.',
+          tests: [
+            { inputs: ['9999'], expectBranch: 'if' },
+            { inputs: ['1234'], expectBranch: 'else' }
+          ]
+        },
+        {
+          id: 2,
+          stars: '⭐⭐',
+          title: 'Bài 3: Máy kiểm tra Thi đỗ hay Thi trượt (Điểm >= 5)',
+          desc: 'Viết chương trình nhập vào điểm kiểm tra môn Tin học (kiểu int hoặc double). Nếu điểm từ 5 trở lên (>= 5), in ra lời chúc mừng đã vượt qua kỳ thi; ngược lại nhắc bạn cố gắng ôn tập thêm.',
+          tests: [
+            { inputs: ['8'], expectBranch: 'if' },
+            { inputs: ['4'], expectBranch: 'else' }
+          ]
+        },
+        {
+          id: 3,
+          stars: '⭐⭐',
+          title: 'Bài 4: Siêu thị Khuyến mãi (Hóa đơn > 100)',
+          desc: 'Viết chương trình nhập vào số tiền mua hàng (nghìn đồng, kiểu int). Nếu số tiền lớn hơn 100 (> 100), in ra thông báo được tặng 1 gấu bông; ngược lại in ra lời cảm ơn quý khách.',
+          tests: [
+            { inputs: ['150'], expectBranch: 'if' },
+            { inputs: ['80'], expectBranch: 'else' }
+          ]
+        },
+        {
+          id: 4,
+          stars: '⭐⭐⭐',
+          title: 'Bài 5: Máy kiểm tra Số Chẵn hay Số Lẻ',
+          desc: 'Viết chương trình nhập vào một số nguyên bất kỳ. Dùng phép chia lấy dư (%) với 2: nếu (so % 2 == 0) thì in ra đó là số chẵn; ngược lại in ra đó là số lẻ.',
+          tests: [
+            { inputs: ['14'], expectBranch: 'if' },
+            { inputs: ['7'], expectBranch: 'else' }
+          ]
+        }
+      ];
+
+      let currentExIdx = 0;
+      const completedEx = new Set();
+      const exAccordion = document.getElementById('exAccordion');
+      const exEditor = document.getElementById('exEditor');
+      const exConsole = document.getElementById('exConsole');
+      const exFeedback = document.getElementById('exFeedback');
+
+      function renderExAccordion() {
+        exAccordion.innerHTML = '';
+        exercises.forEach((ex, idx) => {
+          const item = document.createElement('div');
+          item.className = 'ex-acc-item' + (idx === currentExIdx ? ' active' : '') + (completedEx.has(idx) ? ' done' : '');
+          item.innerHTML = `
+            <div class="ex-acc-header">
+              <span>${completedEx.has(idx) ? '✅ ' : '📌 '}${ex.title}</span>
+              <span class="star-tag">${ex.stars}</span>
+            </div>
+            <div class="ex-acc-body">
+              <p><strong>Yêu cầu đề bài:</strong> ${ex.desc}</p>
+            </div>
+          `;
+          item.querySelector('.ex-acc-header').addEventListener('click', () => {
+            currentExIdx = idx;
+            exFeedback.className = 'feedback-banner';
+            renderExAccordion();
+          });
+          exAccordion.appendChild(item);
+        });
+      }
+
+      renderExAccordion();
+
+      document.getElementById('gradeExBtn').addEventListener('click', () => {
+        const code = exEditor.value.trim();
+        if (!code) {
+          exFeedback.className = 'feedback-banner show feedback-err';
+          exFeedback.textContent = '⚠️ Em chưa viết dòng code nào ở khung lập trình!';
+          return;
+        }
+        if (!code.includes('else')) {
+          exFeedback.className = 'feedback-banner show feedback-err';
+          exFeedback.textContent = '⚠️ Đề bài yêu cầu có đủ cả 2 nhánh if (...) và else {...} nhé!';
+          return;
+        }
+
+        const ex = exercises[currentExIdx];
+        const testLogs = [];
+        const branchOutputs = [];
+
+        for (let t = 0; t < ex.tests.length; t++) {
+          const tc = ex.tests[t];
+          const res = executeJavaProgram(code, tc.inputs);
+          if (res.errors.length > 0) {
+            exConsole.className = 'console-box console-error';
+            exConsole.textContent = '🐞 LỖI BIÊN DỊCH:\n' + res.errors.join('\n');
+            exFeedback.className = 'feedback-banner show feedback-err';
+            exFeedback.textContent = 'Em hãy sửa lỗi được báo ở trên rồi bấm Nộp bài lại nhé!';
+            return;
+          }
+          if (res.waitingForInput) {
+            exConsole.className = 'console-box console-error';
+            exConsole.textContent = '⚠️ Chương trình yêu cầu nhập quá nhiều lần so với đề bài.';
+            exFeedback.className = 'feedback-banner show feedback-err';
+            exFeedback.textContent = 'Mỗi bài chỉ cần nhập 1 giá trị bằng Scanner thôi nhé!';
+            return;
+          }
+          const outText = res.outputs.join(' | ');
+          branchOutputs.push(outText);
+          testLogs.push(`• Thử nghiệm ${t + 1} (Nhập ${tc.inputs[0]}): ${outText}`);
+        }
+
+        exConsole.className = 'console-box';
+        exConsole.textContent = testLogs.join('\n');
+
+        if (branchOutputs[0] !== branchOutputs[1] && branchOutputs[0].length > 3 && branchOutputs[1].length > 3) {
+          if (!completedEx.has(currentExIdx)) {
+            completedEx.add(currentExIdx);
+            document.getElementById('exScore').textContent = completedEx.size;
+          }
+          renderExAccordion();
+          exFeedback.className = 'feedback-banner show feedback-ok';
+          exFeedback.textContent = `🎉 CHÍNH XÁC! Cả 2 trường hợp (đúng điều kiện và ngược lại) đều hoạt động hoàn hảo!`;
+          triggerCelebration(`🎉 HOÀN THÀNH ${ex.title.toUpperCase()}!`);
+        } else {
+          exFeedback.className = 'feedback-banner show feedback-err';
+          exFeedback.textContent = '🤔 Hai trường hợp kiểm tra đang cho kết quả giống hệt nhau. Em hãy kiểm tra lại điều kiện trong if (...) nhé!';
+        }
+      });
+
+      // ==================== 6. 10 CÂU HỎI ÔN TẬP & SĂN BỌ (TAB 4) ====================
+      const questions = [
+        {
+          type: 'mcq',
+          badge: 'Dạng 1: Trắc nghiệm 4 lựa chọn',
+          prompt: 'Từ khóa nào trong Java có nghĩa là "NẾU điều kiện đúng thì làm..."?',
+          options: ['A. else', 'B. if', 'C. Scanner', 'D. println'],
+          answer: 1,
+          explain: 'Chính xác! Từ khóa if có nghĩa là "Nếu".'
+        },
+        {
+          type: 'mcq',
+          badge: 'Dạng 1: Trắc nghiệm 4 lựa chọn',
+          prompt: 'Trong Java, để kiểm tra xem biến tuoi có BẰNG 10 hay không, ta viết như thế nào?',
+          options: ['A. if (tuoi = 10)', 'B. if (tuoi == 10)', 'C. if (tuoi != 10)', 'D. if (tuoi >= 10)'],
+          answer: 1,
+          explain: 'Chuẩn luôn! Phép so sánh bằng trong Java dùng 2 dấu bằng liên tiếp: ==.'
+        },
+        {
+          type: 'tf',
+          badge: 'Dạng 2: Đúng hay Sai',
+          prompt: 'Đúng hay Sai: Khi điều kiện bên trong if (...) bị SAI, máy tính sẽ bỏ qua khối if và chạy các lệnh nằm bên trong khối else { ... }.',
+          options: ['✅ Đúng', '❌ Sai'],
+          answer: 0,
+          explain: 'Đúng rồi! else chính là nhánh "Ngược lại" khi điều kiện if không thỏa mãn.'
+        },
+        {
+          type: 'tf',
+          badge: 'Dạng 2: Đúng hay Sai',
+          prompt: 'Đúng hay Sai: Ký hiệu >= có nghĩa là "Lớn hơn hoặc bằng".',
+          options: ['✅ Đúng', '❌ Sai'],
+          answer: 0,
+          explain: 'Chính xác! Ví dụ chieuCao >= 130 nghĩa là cao từ 130cm trở lên.'
+        },
+        {
+          type: 'fill',
+          badge: 'Dạng 3: Điền từ khóa còn thiếu',
+          prompt: 'Điền từ khóa còn thiếu vào chỗ trống:\nif (diem >= 5) {\n    System.out.println("Do");\n} _____ {\n    System.out.println("Truot");\n}',
+          placeholder: 'Gõ từ khóa gồm 4 chữ cái...',
+          answer: 'else',
+          explain: 'Tuyệt vời! Từ khóa còn thiếu chính là else.'
+        },
+        {
+          type: 'fill',
+          badge: 'Dạng 3: Điền ký hiệu so sánh',
+          prompt: 'Điền ký hiệu so sánh "KHÁC NHAU" vào chỗ trống:\nif (matKhau ___ 1234)',
+          placeholder: 'Gõ 2 ký tự...',
+          answer: '!=',
+          explain: 'Chính xác! Ký hiệu != dùng để kiểm tra hai giá trị khác nhau.'
+        },
+        {
+          type: 'mcq',
+          badge: 'Dạng 4: Dự đoán kết quả chạy code',
+          prompt: 'Cho int diem = 4;\nif (diem >= 5) { System.out.println("Gioi"); } else { System.out.println("Co gang len"); }\nMàn hình sẽ in ra chữ gì?',
+          options: ['A. Gioi', 'B. Co gang len', 'C. In ra cả hai dòng', 'D. Không in gì cả'],
+          answer: 1,
+          explain: 'Vì 4 >= 5 là SAI nên máy tính sẽ chạy nhánh else và in ra "Co gang len".'
+        },
+        {
+          type: 'match',
+          badge: 'Dạng 5: Trò chơi Nối cặp ký hiệu',
+          prompt: 'Bấm chọn 1 ký hiệu ở cột TRÁI rồi nối với ý nghĩa đúng ở cột PHẢI:',
+          pairs: [
+            { left: '==', right: 'So sánh bằng nhau' },
+            { left: '!=', right: 'So sánh khác nhau' },
+            { left: '>=', right: 'Lớn hơn hoặc bằng' },
+            { left: 'else', right: 'Nhánh thực hiện khi if sai' }
+          ],
+          explain: 'Xuất sắc! Em đã ghép nối chính xác cả 4 cặp kiến thức!'
+        },
+        {
+          type: 'bughunt',
+          badge: 'Dạng 6: Thợ săn bọ (Bấm vào dòng bị lỗi)',
+          prompt: 'Có 1 con bọ đang trốn trong đoạn code dưới đây. Em hãy bấm chuột vào DÒNG BỊ LỖI:',
+          lines: [
+            'int matMa = 1234;',
+            'if (matMa = 1234) {',
+            '    System.out.println("Mo cua!");',
+            '}'
+          ],
+          bugLineIdx: 1,
+          explain: 'Bắt trúng bọ! Dòng 2 dùng nhầm 1 dấu bằng (=) thay vì 2 dấu bằng (==) để so sánh!'
+        },
+        {
+          type: 'bughunt',
+          badge: 'Dạng 6: Thợ săn bọ (Bấm vào dòng bị lỗi)',
+          prompt: 'Tìm và bấm vào DÒNG BỊ LỖI trong đoạn code kiểm tra tuổi sau:',
+          lines: [
+            'int tuoi = 11;',
+            'if tuoi >= 10 {',
+            '    System.out.println("Du tuoi!");',
+            '}'
+          ],
+          bugLineIdx: 1,
+          explain: 'Siêu tinh mắt! Điều kiện sau if bắt buộc phải đặt trong cặp dấu ngoặc tròn: if (tuoi >= 10) {'
+        }
+      ];
+
+      let currentQIdx = 0;
+      const solvedQuestions = new Set();
+      let selectedLeftMatch = null;
+      let matchedPairsCount = 0;
+
+      const quizProgressEl = document.getElementById('quizProgress');
+      const qTypeBadgeEl = document.getElementById('qTypeBadge');
+      const qPromptEl = document.getElementById('qPrompt');
+      const qBodyEl = document.getElementById('qBody');
+      const qFeedbackEl = document.getElementById('qFeedback');
+
+      function renderQuizProgress() {
+        quizProgressEl.innerHTML = '';
+        questions.forEach((_, idx) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'q-dot' + (idx === currentQIdx ? ' current' : '') + (solvedQuestions.has(idx) ? ' correct' : '');
+          dot.textContent = idx + 1;
+          dot.addEventListener('click', () => renderQuestion(idx));
+          quizProgressEl.appendChild(dot);
+        });
+      }
+
+      function markQuestionSolved(idx, message) {
+        if (!solvedQuestions.has(idx)) {
+          solvedQuestions.add(idx);
+          document.getElementById('quizScore').textContent = solvedQuestions.size;
+          triggerCelebration(`🎉 CHÍNH XÁC CÂU ${idx + 1}/10!`);
+        }
+        qFeedbackEl.className = 'feedback-banner show feedback-ok';
+        qFeedbackEl.textContent = '🎉 ' + message;
+        renderQuizProgress();
+      }
+
+      function renderQuestion(idx) {
+        currentQIdx = idx;
+        const q = questions[idx];
+        qTypeBadgeEl.textContent = `Câu ${idx + 1}/10 • ${q.badge}`;
+        qPromptEl.style.whiteSpace = 'pre-line';
+        qPromptEl.textContent = q.prompt;
+        qBodyEl.innerHTML = '';
+        qFeedbackEl.className = 'feedback-banner';
+
+        if (q.type === 'mcq' || q.type === 'tf') {
+          const grid = document.createElement('div');
+          grid.className = 'option-grid';
+          q.options.forEach((optText, oIdx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.textContent = optText;
+            if (solvedQuestions.has(idx) && oIdx === q.answer) btn.classList.add('is-correct');
+            btn.addEventListener('click', () => {
+              grid.querySelectorAll('.opt-btn').forEach((b) => b.classList.remove('is-wrong', 'is-correct'));
+              if (oIdx === q.answer) {
+                btn.classList.add('is-correct');
+                markQuestionSolved(idx, q.explain);
+              } else {
+                btn.classList.add('is-wrong');
+                qFeedbackEl.className = 'feedback-banner show feedback-err';
+                qFeedbackEl.textContent = '❌ Chưa chính xác rồi, em thử chọn lại nhé!';
+              }
+            });
+            grid.appendChild(btn);
+          });
+          qBodyEl.appendChild(grid);
+        } else if (q.type === 'fill') {
+          const row = document.createElement('div');
+          row.className = 'input-row';
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.placeholder = q.placeholder;
+          if (solvedQuestions.has(idx)) inp.value = q.answer;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-success';
+          btn.textContent = 'Kiểm tra';
+          btn.addEventListener('click', () => {
+            if (inp.value.trim() === q.answer) {
+              markQuestionSolved(idx, q.explain);
+            } else {
+              qFeedbackEl.className = 'feedback-banner show feedback-err';
+              qFeedbackEl.textContent = '❌ Chưa đúng rồi, kiểm tra lại từng ký tự nhé!';
+            }
+          });
+          row.appendChild(inp);
+          row.appendChild(btn);
+          qBodyEl.appendChild(row);
+        } else if (q.type === 'match') {
+          selectedLeftMatch = null;
+          matchedPairsCount = solvedQuestions.has(idx) ? q.pairs.length : 0;
+          const container = document.createElement('div');
+          container.className = 'match-container';
+          const leftCol = document.createElement('div');
+          leftCol.className = 'match-col';
+          const rightCol = document.createElement('div');
+          rightCol.className = 'match-col';
+          const rightOrder = [2, 0, 3, 1];
+
+          q.pairs.forEach((pair, pIdx) => {
+            const lCard = document.createElement('div');
+            lCard.className = 'match-card' + (solvedQuestions.has(idx) ? ' matched' : '');
+            lCard.textContent = pair.left;
+            lCard.dataset.pairIdx = pIdx;
+            lCard.addEventListener('click', () => {
+              if (lCard.classList.contains('matched')) return;
+              leftCol.querySelectorAll('.match-card').forEach((c) => c.classList.remove('selected'));
+              lCard.classList.add('selected');
+              selectedLeftMatch = lCard;
+            });
+            leftCol.appendChild(lCard);
+          });
+
+          rightOrder.forEach((pIdx) => {
+            const rCard = document.createElement('div');
+            rCard.className = 'match-card' + (solvedQuestions.has(idx) ? ' matched' : '');
+            rCard.textContent = q.pairs[pIdx].right;
+            rCard.dataset.pairIdx = pIdx;
+            rCard.addEventListener('click', () => {
+              if (rCard.classList.contains('matched')) return;
+              if (!selectedLeftMatch) {
+                qFeedbackEl.className = 'feedback-banner show feedback-err';
+                qFeedbackEl.textContent = '👉 Hãy bấm chọn 1 thẻ ở cột TRÁI trước nhé!';
+                return;
+              }
+              if (selectedLeftMatch.dataset.pairIdx === rCard.dataset.pairIdx) {
+                selectedLeftMatch.classList.remove('selected');
+                selectedLeftMatch.classList.add('matched');
+                rCard.classList.add('matched');
+                selectedLeftMatch = null;
+                matchedPairsCount++;
+                qFeedbackEl.className = 'feedback-banner';
+                if (matchedPairsCount === q.pairs.length) markQuestionSolved(idx, q.explain);
+              } else {
+                qFeedbackEl.className = 'feedback-banner show feedback-err';
+                qFeedbackEl.textContent = '❌ Chưa khớp rồi, thử nối lại nhé!';
+              }
+            });
+            rightCol.appendChild(rCard);
+          });
+          container.appendChild(leftCol);
+          container.appendChild(rightCol);
+          qBodyEl.appendChild(container);
+        } else if (q.type === 'bughunt') {
+          const box = document.createElement('div');
+          box.className = 'bug-code-box';
+          q.lines.forEach((lineText, lIdx) => {
+            const row = document.createElement('div');
+            row.className = 'bug-line';
+            if (solvedQuestions.has(idx) && lIdx === q.bugLineIdx) row.classList.add('picked-correct');
+            row.innerHTML = `<span style="color:#64748b;">${lIdx + 1}</span><span>${lineText.replace(/</g, '&lt;')}</span>`;
+            row.addEventListener('click', () => {
+              box.querySelectorAll('.bug-line').forEach((r) => r.classList.remove('picked-wrong', 'picked-correct'));
+              if (lIdx === q.bugLineIdx) {
+                row.classList.add('picked-correct');
+                markQuestionSolved(idx, q.explain);
+              } else {
+                row.classList.add('picked-wrong');
+                qFeedbackEl.className = 'feedback-banner show feedback-err';
+                qFeedbackEl.textContent = '🔍 Dòng ' + (lIdx + 1) + ' đúng rồi, tìm dòng khác nhé!';
+              }
+            });
+            box.appendChild(row);
+          });
+          qBodyEl.appendChild(box);
+        }
+
+        if (solvedQuestions.has(idx)) {
+          qFeedbackEl.className = 'feedback-banner show feedback-ok';
+          qFeedbackEl.textContent = '🎉 ' + q.explain;
+        }
+        document.getElementById('prevQBtn').disabled = idx === 0;
+        document.getElementById('nextQBtn').disabled = idx === questions.length - 1;
+        renderQuizProgress();
+      }
+
+      document.getElementById('prevQBtn').addEventListener('click', () => { if (currentQIdx > 0) renderQuestion(currentQIdx - 1); });
+      document.getElementById('nextQBtn').addEventListener('click', () => { if (currentQIdx < questions.length - 1) renderQuestion(currentQIdx + 1); });
+      document.getElementById('resetQuizBtn').addEventListener('click', () => {
+        solvedQuestions.clear();
+        document.getElementById('quizScore').textContent = '0';
+        renderQuestion(0);
+      });
+
+      renderQuestion(0);
+    })();
+  </script>
+</body>
+</html>

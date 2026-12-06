@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java Nhí - Buổi 2: Biến (Variable) & Siêu máy tính bỏ túi</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #fce7f3 100%);
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #f59e0b;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --purple: #8b5cf6;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --card-bg: #ffffff;
+      --code-bg: #0f172a;
+      --radius: 18px;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding-bottom: 40px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(120deg, #1d4ed8, #3b82f6, #0ea5e9);
+      color: white;
+      border-radius: 24px;
+      padding: 24px 32px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-title h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-title p {
+      font-size: 1.05rem;
+      opacity: 0.95;
+      margin-top: 4px;
+    }
+
+    .score-board {
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-radius: 16px;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-weight: 700;
+    }
+
+    .score-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1.1rem;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .tab-btn {
+      background: white;
+      border: 3px solid transparent;
+      border-radius: 16px;
+      padding: 16px 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      transform: translateY(-2px);
+      color: var(--primary);
+      border-color: #bfdbfe;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: #1e40af;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+
+    .card-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .nav-tabs { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    /* Theory Styles */
+    .hero-banner {
+      background: linear-gradient(135deg, #eff6ff, #dbeafe);
+      border: 2px dashed #60a5fa;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    .type-card {
+      border-radius: 16px;
+      padding: 20px;
+      border: 2px solid;
+      transition: transform 0.2s;
+    }
+
+    .type-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .type-int { background: #eff6ff; border-color: #60a5fa; }
+    .type-double { background: #f5f3ff; border-color: #a78bfa; }
+    .type-string { background: #fffbeb; border-color: #fbbf24; }
+
+    .type-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-family: 'Consolas', monospace;
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .code-inline {
+      background: #0f172a;
+      color: #38bdf8;
+      font-family: 'Consolas', monospace;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      margin-top: 10px;
+      display: block;
+    }
+
+    .op-card {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .op-symbol {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--primary);
+      font-family: 'Consolas', monospace;
+      margin-bottom: 6px;
+    }
+
+    /* Interactive Demo Box */
+    .demo-lab {
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      border: 2px solid #34d399;
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+      align-items: center;
+    }
+
+    select, input[type="text"] {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      font-size: 1rem;
+      font-weight: 600;
+      outline: none;
+      background: white;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--accent); color: white; }
+    .btn-success:hover { background: #059669; }
+    .btn-warning { background: var(--secondary); color: white; }
+    .btn-warning:hover { background: #d97706; }
+    .btn-outline { background: white; border: 2px solid #cbd5e1; color: var(--text-main); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Code Editor & Console */
+    .ide-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .ide-layout { grid-template-columns: 1fr; }
+    }
+
+    .sample-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .pill-btn {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 2px solid #cbd5e1;
+      background: white;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pill-btn.active, .pill-btn:hover {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .editor-wrapper {
+      background: #0f172a;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #334155;
+    }
+
+    .editor-header {
+      background: #1e293b;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-r { background: #ef4444; }
+    .dot-y { background: #f59e0b; }
+    .dot-g { background: #10b981; }
+
+    textarea.code-area {
+      width: 100%;
+      min-height: 310px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border: none;
+      padding: 16px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 1rem;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+    }
+
+    .console-box {
+      background: #020617;
+      color: #4ade80;
+      font-family: 'Consolas', 'Courier New', monospace;
+      padding: 16px;
+      min-height: 310px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .console-error {
+      color: #fca5a5;
+      white-space: pre-wrap;
+      background: rgba(239, 68, 68, 0.12);
+      border-left: 4px solid #ef4444;
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    /* Exercises Accordion List */
+    .ex-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ex-item {
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      background: #f8fafc;
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    .ex-item:hover {
+      border-color: #93c5fd;
+    }
+
+    .ex-item.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+    }
+
+    .ex-item.done {
+      border-color: #34d399;
+    }
+
+    .ex-item.done:not(.active) {
+      background: #ecfdf5;
+    }
+
+    .ex-header {
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      cursor: pointer;
+      gap: 10px;
+    }
+
+    .ex-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ex-arrow {
+      font-size: 0.85rem;
+      color: var(--primary);
+      transition: transform 0.2s;
+    }
+
+    .ex-item.active .ex-arrow {
+      transform: rotate(90deg);
+    }
+
+    .star-tag {
+      background: #fef3c7;
+      color: #b45309;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    /* Accordion Body ngay bên dưới tên bài tập */
+    .ex-body {
+      display: none;
+      padding: 14px 16px 16px 16px;
+      border-top: 1px dashed #93c5fd;
+      background: #ffffff;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .ex-item.active .ex-body {
+      display: block;
+    }
+
+    .ex-desc-text {
+      font-size: 0.96rem;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      line-height: 1.55;
+    }
+
+    .ex-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hint-box {
+      background: #fffbeb;
+      border: 1px dashed #f59e0b;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 0.92rem;
+      color: #78350f;
+      display: none;
+    }
+
+    .hint-box.show { display: block; }
+
+    /* Quiz Styles */
+    .quiz-progress {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .q-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      background: white;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .q-dot.current {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: var(--primary);
+      transform: scale(1.08);
+    }
+
+    .q-dot.correct {
+      background: var(--accent);
+      border-color: #059669;
+      color: white;
+    }
+
+    .q-type-badge {
+      display: inline-block;
+      background: #ede9fe;
+      color: #6d28d9;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 700px) {
+      .option-grid { grid-template-columns: 1fr; }
+    }
+
+    .opt-btn {
+      text-align: left;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--primary);
+      background: #f8fafc;
+    }
+
+    .opt-btn.is-correct {
+      border-color: #059669;
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .opt-btn.is-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    /* Bug Hunt Code Lines */
+    .bug-code-box {
+      background: #0f172a;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 14px;
+      font-family: 'Consolas', 'Courier New', monospace;
+    }
+
+    .bug-line {
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: #e2e8f0;
+      cursor: pointer;
+      display: flex;
+      gap: 12px;
+      border: 2px solid transparent;
+      margin-bottom: 6px;
+    }
+
+    .bug-line:hover {
+      background: #1e293b;
+      border-color: #38bdf8;
+    }
+
+    .bug-line.picked-correct {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: #10b981;
+    }
+
+    .bug-line.picked-wrong {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: #ef4444;
+    }
+
+    /* Matching Game */
+    .match-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 700px) {
+      .match-container { grid-template-columns: 1fr; }
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match-card {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: white;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .match-card.selected {
+      border-color: var(--primary);
+      background: #dbeafe;
+      transform: scale(1.02);
+    }
+
+    .match-card.matched {
+      border-color: #10b981;
+      background: #d1fae5;
+      color: #065f46;
+      cursor: default;
+      opacity: 0.85;
+    }
+
+    .feedback-banner {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .feedback-banner.show { display: block; }
+    .feedback-ok { background: #d1fae5; color: #065f46; border: 2px solid #34d399; }
+    .feedback-err { background: #fee2e2; color: #991b1b; border: 2px solid #f87171; }
+
+    /* Confetti */
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -10px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: fall 2.6s linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <header>
+      <div class="header-title">
+        <h1>📦 JAVA NHÍ — BUỔI 2</h1>
+        <p>Biến (Variable) &amp; Siêu máy tính bỏ túi thông minh</p>
+      </div>
+      <div class="score-board">
+        <div class="score-badge">⭐ Bài tập: <span id="exScore">0</span>/5</div>
+        <div class="score-badge">🏆 Ôn tập: <span id="quizScore">0</span>/10</div>
+      </div>
+    </header>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="nav-tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="theory">📖 1. Lý thuyết</button>
+      <button type="button" class="tab-btn" data-tab="samples">💻 2. Chương trình mẫu</button>
+      <button type="button" class="tab-btn" data-tab="exercises">🚀 3. Bài tập thực chiến</button>
+      <button type="button" class="tab-btn" data-tab="quiz">🎯 4. Ôn tập &amp; Săn bọ</button>
+    </nav>
+
+    <!-- ==================== TAB 1: LÝ THUYẾT ==================== -->
+    <section id="tab-theory" class="tab-panel active">
+      <!-- Khái niệm Biến -->
+      <div class="card">
+        <div class="card-title">📦 Biến (Variable) trong Java là gì nhỉ?</div>
+        <div class="hero-banner">
+          <svg width="160" height="125" viewBox="0 0 180 140" aria-hidden="true">
+            <!-- Nắp hộp -->
+            <rect x="20" y="18" width="140" height="22" rx="8" fill="#f59e0b" stroke="#b45309" stroke-width="3"/>
+            <!-- Thân hộp -->
+            <rect x="28" y="40" width="124" height="82" rx="12" fill="#fde68a" stroke="#d97706" stroke-width="3"/>
+            <!-- Nhãn dán tên biến -->
+            <rect x="48" y="54" width="84" height="26" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="2.5"/>
+            <text x="90" y="72" text-anchor="middle" fill="#1d4ed8" font-family="Consolas, monospace" font-weight="800" font-size="15">soKeo</text>
+            <!-- Giá trị bên trong -->
+            <text x="90" y="108" text-anchor="middle" fill="#b45309" font-family="Segoe UI, sans-serif" font-weight="900" font-size="22">= 15 🍬</text>
+          </svg>
+          <div style="flex:1; min-width: 260px;">
+            <p style="font-size:1.1rem; margin-bottom:10px;">
+              Hãy tưởng tượng <strong>Biến (Variable)</strong> giống như một <strong>chiếc hộp có dán nhãn tên</strong> dùng để cất giữ thông tin trong bộ nhớ máy tính!
+            </p>
+            <ul style="margin-left:20px; color:var(--text-main);">
+              <li><strong>Nhãn dán bên ngoài:</strong> Là <em>tên biến</em> (ví dụ: <code>soKeo</code>, <code>tenNhanVat</code>).</li>
+              <li><strong>Đồ vật bên trong:</strong> Là <em>giá trị</em> ta cất vào bằng dấu bằng <code>=</code> (ví dụ: <code>15</code>).</li>
+              <li>Khi cần dùng, ta chỉ việc gọi tên chiếc hộp ra là máy tính tự lấy giá trị bên trong!</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Kiểu dữ liệu cơ bản -->
+      <div class="card">
+        <div class="card-title">🏷️ 3 Chiếc hộp thần kỳ (Kiểu dữ liệu cơ bản)</div>
+        <p style="margin-bottom:16px;">Mỗi chiếc hộp chỉ đựng được đúng loại đồ vật của nó. Cùng làm quen 3 loại hộp thông dụng nhất nhé:</p>
+        <div class="grid-3">
+          <div class="type-card type-int">
+            <span class="type-badge" style="background:#2563eb; color:white;">int (Số nguyên)</span>
+            <h3 style="margin-bottom:6px;">🔢 Hộp đựng số tròn trịa</h3>
+            <p style="font-size:0.95rem; color:var(--text-muted);">
+              Dùng để lưu các con số không có phần lẻ như: số tuổi, số kẹo, cấp độ nhân vật, điểm số.
+            </p>
+            <code class="code-inline">int tuoi = 10;<br>int soKeo = 25;</code>
+          </div>
+
+          <div class="type-card type-double">
+            <span class="type-badge" style="background:#7c3aed; color:white;">double (Số thập phân)</span>
+            <h3 style="margin-bottom:6px;">📏 Hộp đựng số có dấu phẩy</h3>
+            <p style="font-size:0.95rem; color:var(--text-muted);">
+              Dùng cho các con số lẻ như chiều cao (m), cân nặng (kg), điểm kiểm tra. <em>Lưu ý: Dùng dấu chấm <code>.</code> nhé!</em>
+            </p>
+            <code class="code-inline">double chieuCao = 1.38;<br>double diemToan = 9.5;</code>
+          </div>
+
+          <div class="type-card type-string">
+            <span class="type-badge" style="background:#d97706; color:white;">String (Chữ / Văn bản)</span>
+            <h3 style="margin-bottom:6px;">📝 Hộp đựng câu chữ</h3>
+            <p style="font-size:0.95rem; color:var(--text-muted);">
+              Chữ <strong>String</strong> viết hoa chữ S đầu tiên. Nội dung bên trong bắt buộc phải nằm trong ngoặc kép <code>" "</code>.
+            </p>
+            <code class="code-inline">String ten = "Minh Anh";<br>String monAn = "Ga ran";</code>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phép toán & Nối chuỗi -->
+      <div class="card">
+        <div class="card-title">🧮 Phép toán siêu tốc &amp; Cách ghép chữ với biến</div>
+        <div class="grid-4" style="margin-bottom:18px;">
+          <div class="op-card">
+            <div class="op-symbol">+</div>
+            <div><strong>Phép cộng</strong></div>
+            <div style="font-size:0.9rem; color:var(--text-muted);"><code>10 + 5</code> ra <code>15</code></div>
+          </div>
+          <div class="op-card">
+            <div class="op-symbol">-</div>
+            <div><strong>Phép trừ</strong></div>
+            <div style="font-size:0.9rem; color:var(--text-muted);"><code>10 - 3</code> ra <code>7</code></div>
+          </div>
+          <div class="op-card">
+            <div class="op-symbol">*</div>
+            <div><strong>Phép nhân (dấu sao)</strong></div>
+            <div style="font-size:0.9rem; color:var(--text-muted);"><code>4 * 5</code> ra <code>20</code></div>
+          </div>
+          <div class="op-card">
+            <div class="op-symbol">/</div>
+            <div><strong>Phép chia (gạch chéo)</strong></div>
+            <div style="font-size:0.9rem; color:var(--text-muted);"><code>20 / 4</code> ra <code>5</code></div>
+          </div>
+        </div>
+
+        <div style="background:#f0f9ff; border-left:6px solid #0284c7; border-radius:14px; padding:16px;">
+          <h4 style="color:#0369a1; margin-bottom:6px;">🔗 Bí kíp ghép chữ với chiếc hộp biến bằng dấu <code>+</code></h4>
+          <p style="font-size:0.98rem; margin-bottom:8px;">
+            Muốn máy tính in một câu giới thiệu kèm giá trị trong chiếc hộp, ta dùng dấu <code>+</code> để nối chúng lại:
+          </p>
+          <code class="code-inline" style="font-size:1rem;">
+            int tuoi = 10;<br>
+            System.out.println("Tuoi cua em la: " + tuoi); &nbsp;// Kết quả: Tuoi cua em la: 10
+          </code>
+        </div>
+      </div>
+
+      <!-- Phòng thí nghiệm tương tác nhanh -->
+      <div class="card demo-lab">
+        <div class="card-title" style="color:#065f46;">🪄 Phòng thí nghiệm: Chiếc hộp biến kỳ diệu</div>
+        <p>Em hãy tự tay tạo một chiếc hộp biến bằng cách chọn loại hộp, đặt tên và bỏ giá trị vào bên trong:</p>
+        <div class="input-row">
+          <select id="labType" aria-label="Chọn kiểu dữ liệu">
+            <option value="int">int (Số nguyên)</option>
+            <option value="double">double (Số thập phân)</option>
+            <option value="String">String (Chữ)</option>
+          </select>
+          <input type="text" id="labName" value="soKeo" placeholder="Tên biến (viết liền không dấu)..." />
+          <span style="font-weight:900; font-size:1.3rem;">=</span>
+          <input type="text" id="labValue" value="12" placeholder="Giá trị bên trong..." />
+          <button type="button" class="btn btn-success" id="labRunBtn">📦 Đóng gói &amp; In ra</button>
+        </div>
+        <div style="background:#0f172a; color:#e2e8f0; padding:16px; border-radius:12px; font-family:Consolas, monospace; margin-top:10px;">
+          <div style="color:#94a3b8;">// 1. Câu lệnh tạo chiếc hộp biến trong Java:</div>
+          <div id="labCodeDecl" style="color:#38bdf8; font-size:1.05rem; margin:4px 0 10px 0;">int soKeo = 12;</div>
+          <div style="color:#94a3b8;">// 2. Câu lệnh in giá trị chiếc hộp ra màn hình:</div>
+          <div id="labCodePrint" style="color:#fbbf24; font-size:1.05rem; margin:4px 0 10px 0;">System.out.println("Gia tri cua soKeo la: " + soKeo);</div>
+          <hr style="border-color:#334155; margin:10px 0;" />
+          <div style="color:#94a3b8;">// 3. Màn hình kết quả:</div>
+          <div id="labOutput" style="color:#4ade80; font-weight:bold; font-size:1.1rem; margin-top:4px;">Gia tri cua soKeo la: 12</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CHƯƠNG TRÌNH MẪU ==================== -->
+    <section id="tab-samples" class="tab-panel">
+      <div class="card">
+        <div class="card-title">💻 Chương trình mẫu: Biến &amp; Siêu máy tính bỏ túi</div>
+        <p style="margin-bottom:14px;">Chọn một chương trình mẫu bên dưới, thử thay đổi các con số hoặc tên biến rồi bấm <strong>▶ Chạy Code</strong> để xem máy tính tính toán siêu nhanh nhé!</p>
+
+        <div class="sample-pills" id="samplePills">
+          <button type="button" class="pill-btn active" data-sample="hero">🎒 1. Hồ sơ nhân vật Game</button>
+          <button type="button" class="pill-btn" data-sample="canteen">🍭 2. Thu ngân căng-tin</button>
+          <button type="button" class="pill-btn" data-sample="dog">🐶 3. Cỗ máy tuổi Cún cưng</button>
+          <button type="button" class="pill-btn" data-sample="milktea">🥤 4. Đổi lì xì ra Trà sữa</button>
+        </div>
+
+        <div class="ide-layout">
+          <div class="editor-wrapper">
+            <div class="editor-header">
+              <div class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+              <span>SieuMayTinh.java</span>
+              <button type="button" class="btn btn-success" style="padding:6px 14px; font-size:0.9rem;" id="runSampleBtn">▶ Chạy Code</button>
+            </div>
+            <textarea id="sampleEditor" class="code-area" spellcheck="false"></textarea>
+          </div>
+
+          <div class="editor-wrapper">
+            <div class="editor-header">
+              <span>🖥️ Màn hình kết quả (Console)</span>
+              <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.8rem;" id="clearSampleConsole">Xóa</button>
+            </div>
+            <div id="sampleConsole" class="console-box">Bấm nút "▶ Chạy Code" để xem kết quả...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: BÀI TẬP THỰC CHIẾN ==================== -->
+    <section id="tab-exercises" class="tab-panel">
+      <div class="card">
+        <div class="card-title">🚀 5 Thử thách thực chiến về Biến &amp; Phép toán</div>
+        <p style="margin-bottom:18px;">Bấm vào tên từng bài tập ở cột bên trái để mở đề bài ngay bên dưới, sau đó viết code ở khung bên phải và bấm <strong>✅ Kiểm tra &amp; Chạy bài</strong>!</p>
+
+        <div class="grid-2" style="grid-template-columns: 0.95fr 1.05fr;">
+          <!-- Danh sách 5 bài tập dạng Accordion (mô tả hiển thị ngay dưới tên bài) -->
+          <div>
+            <div class="ex-list" id="exList"></div>
+          </div>
+
+          <!-- Khu vực làm bài -->
+          <div>
+            <div class="editor-wrapper" style="margin-bottom:14px;">
+              <div class="editor-header">
+                <div class="dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+                <span>ThucHanhBien.java</span>
+                <button type="button" class="btn btn-primary" style="padding:6px 14px; font-size:0.9rem;" id="runExBtn">✅ Kiểm tra &amp; Chạy bài</button>
+              </div>
+              <textarea id="exEditor" class="code-area" style="min-height:250px;" spellcheck="false"></textarea>
+            </div>
+
+            <div class="editor-wrapper">
+              <div class="editor-header">
+                <span>🖥️ Kết quả bài làm của em</span>
+              </div>
+              <div id="exConsole" class="console-box" style="min-height:160px;">Sẵn sàng chấm bài!</div>
+            </div>
+            <div id="exFeedback" class="feedback-banner"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: TRẮC NGHIỆM & SĂN BỌ ==================== -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div class="card-title" style="margin-bottom:0;">🎯 Đấu trường Ôn tập &amp; Săn bọ (10 câu)</div>
+          <button type="button" class="btn btn-outline" style="padding:8px 14px; font-size:0.9rem;" id="resetQuizBtn">🔄 Làm lại từ đầu</button>
+        </div>
+
+        <div class="quiz-progress" id="quizProgress"></div>
+
+        <div id="quizCard" style="background:#f8fafc; border:2px solid #e2e8f0; border-radius:18px; padding:24px;">
+          <span class="q-type-badge" id="qTypeBadge">Dạng câu hỏi</span>
+          <h3 id="qPrompt" style="font-size:1.25rem; margin-bottom:12px;"></h3>
+          <div id="qBody"></div>
+          <div id="qFeedback" class="feedback-banner"></div>
+
+          <div style="display:flex; justify-content:space-between; margin-top:20px;">
+            <button type="button" class="btn btn-outline" id="prevQBtn">⬅️ Câu trước</button>
+            <button type="button" class="btn btn-primary" id="nextQBtn">Câu tiếp theo ➡️</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      // ==================== 1. CHUYỂN TAB ====================
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+
+      function switchTab(tabName) {
+        tabButtons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+        tabPanels.forEach((panel) => {
+          panel.classList.toggle('active', panel.id === 'tab-' + tabName);
+        });
+      }
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          switchTab(btn.dataset.tab);
+        });
+      });
+
+      // ==================== 2. PHÒNG THÍ NGHIỆM NHANH (TAB 1) ====================
+      const labType = document.getElementById('labType');
+      const labName = document.getElementById('labName');
+      const labValue = document.getElementById('labValue');
+      const labRunBtn = document.getElementById('labRunBtn');
+      const labCodeDecl = document.getElementById('labCodeDecl');
+      const labCodePrint = document.getElementById('labCodePrint');
+      const labOutput = document.getElementById('labOutput');
+
+      function updateVariableLab() {
+        const type = labType.value;
+        let varName = labName.value.trim().replace(/[^a-zA-Z0-9_]/g, '') || 'bienCuaEm';
+        if (/^[0-9]/.test(varName)) varName = 'hop_' + varName;
+
+        let rawVal = labValue.value.trim();
+        let formattedVal = rawVal;
+        let displayVal = rawVal;
+
+        if (type === 'String') {
+          const cleanStr = rawVal.replace(/^"+|"+$/g, '').replace(/"/g, "'") || 'Xin chao';
+          formattedVal = '"' + cleanStr + '"';
+          displayVal = cleanStr;
+        } else if (type === 'int') {
+          const num = parseInt(rawVal, 10);
+          const safeNum = isNaN(num) ? 10 : num;
+          formattedVal = String(safeNum);
+          displayVal = String(safeNum);
+        } else if (type === 'double') {
+          const num = parseFloat(rawVal.replace(',', '.'));
+          const safeNum = isNaN(num) ? 9.5 : num;
+          formattedVal = String(safeNum);
+          displayVal = String(safeNum);
+        }
+
+        labCodeDecl.textContent = `${type} ${varName} = ${formattedVal};`;
+        labCodePrint.textContent = `System.out.println("Gia tri cua ${varName} la: " + ${varName});`;
+        labOutput.textContent = `Gia tri cua ${varName} la: ${displayVal}`;
+      }
+
+      labType.addEventListener('change', () => {
+        if (labType.value === 'String' && !isNaN(Number(labValue.value))) {
+          labValue.value = 'Sieu Nhan Xanh';
+        } else if (labType.value === 'int' && isNaN(parseInt(labValue.value, 10))) {
+          labValue.value = '15';
+        } else if (labType.value === 'double' && isNaN(parseFloat(labValue.value))) {
+          labValue.value = '8.5';
+        }
+        updateVariableLab();
+      });
+
+      labRunBtn.addEventListener('click', updateVariableLab);
+      labName.addEventListener('input', updateVariableLab);
+      labValue.addEventListener('input', updateVariableLab);
+
+      // ==================== 3. TRÌNH BIÊN DỊCH MÔ PHỎNG JAVA (HỖ TRỢ BIẾN & PHÉP TOÁN) ====================
+      function splitTopLevel(expr, delimiter) {
+        const parts = [];
+        let current = '';
+        let inQuotes = false;
+        let parenDepth = 0;
+
+        for (let i = 0; i < expr.length; i++) {
+          const ch = expr[i];
+          if (ch === '"') {
+            inQuotes = !inQuotes;
+            current += ch;
+          } else if (!inQuotes && ch === '(') {
+            parenDepth++;
+            current += ch;
+          } else if (!inQuotes && ch === ')') {
+            parenDepth--;
+            current += ch;
+          } else if (!inQuotes && parenDepth === 0 && ch === delimiter) {
+            parts.push(current.trim());
+            current = '';
+          } else {
+            current += ch;
+          }
+        }
+        parts.push(current.trim());
+        return parts;
+      }
+
+      function evaluateMathExpression(expr, vars) {
+        // Thay thế tên biến bằng giá trị số trong biểu thức
+        const tokens = expr.match(/[a-zA-Z_][a-zA-Z0-9_]*|[0-9]+(?:\.[0-9]+)?|[+\-*/()]/g);
+        if (!tokens || tokens.join('').replace(/\s+/g, '') !== expr.replace(/\s+/g, '')) {
+          throw new Error(`Biểu thức "${expr}" có ký tự lạ chưa hợp lệ.`);
+        }
+
+        let jsExpr = '';
+        for (const tok of tokens) {
+          if (/^[a-zA-Z_]/.test(tok)) {
+            if (!(tok in vars)) {
+              throw new Error(`Không tìm thấy chiếc hộp biến tên là "${tok}". Em đã khai báo biến này chưa?`);
+            }
+            if (vars[tok].type === 'String') {
+              throw new Error(`Biến "${tok}" đang đựng chữ (String), không thể đem đi nhân/chia/trừ được!`);
+            }
+            jsExpr += '(' + vars[tok].value + ')';
+          } else {
+            jsExpr += tok;
+          }
+        }
+
+        const val = Function('"use strict"; return (' + jsExpr + ');')();
+        if (typeof val !== 'number' || !isFinite(val)) {
+          throw new Error('Phép tính không hợp lệ (ví dụ: chia cho số 0).');
+        }
+        return val;
+      }
+
+      function evaluateJavaValue(expr, vars) {
+        const parts = splitTopLevel(expr, '+');
+        if (parts.some((p) => p === '')) {
+          throw new Error(`Biểu thức "${expr}" bị thừa hoặc thiếu dấu + ở hai đầu.`);
+        }
+
+        let hasString = false;
+        const evaluatedParts = parts.map((part) => {
+          // Là chuỗi trực tiếp "..."
+          if (part.startsWith('"') && part.endsWith('"') && part.length >= 2 && !part.slice(1, -1).includes('"')) {
+            hasString = true;
+            return { isStr: true, val: part.slice(1, -1) };
+          }
+          // Là tên một biến đơn lẻ
+          if (/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(part)) {
+            if (!(part in vars)) {
+              throw new Error(`Chưa có chiếc hộp biến nào tên là "${part}"!`);
+            }
+            if (vars[part].type === 'String') {
+              hasString = true;
+              return { isStr: true, val: vars[part].value };
+            }
+            return { isStr: false, val: vars[part].value };
+          }
+          // Là biểu thức toán học (-, *, /, ngoặc)
+          const numVal = evaluateMathExpression(part, vars);
+          return { isStr: false, val: numVal };
+        });
+
+        if (hasString) {
+          return {
+            type: 'String',
+            value: evaluatedParts.map((p) => String(p.val)).join('')
+          };
+        } else {
+          const sum = evaluatedParts.reduce((acc, p) => acc + Number(p.val), 0);
+          return {
+            type: Number.isInteger(sum) ? 'int' : 'double',
+            value: sum
+          };
+        }
+      }
+
+      function runSimulatedJava(codeText) {
+        const lines = codeText.split('\n');
+        const outputs = [];
+        const errors = [];
+        const vars = {};
+
+        let openBraces = 0;
+        let hasMain = false;
+
+        lines.forEach((rawLine, idx) => {
+          const lineNum = idx + 1;
+          // Bỏ comment cuối dòng nếu không nằm trong ngoặc kép
+          let cleanLine = '';
+          let inQ = false;
+          for (let i = 0; i < rawLine.length; i++) {
+            if (rawLine[i] === '"') inQ = !inQ;
+            if (!inQ && rawLine[i] === '/' && rawLine[i + 1] === '/') break;
+            cleanLine += rawLine[i];
+          }
+          const line = cleanLine.trim();
+          if (!line) return;
+
+          for (const ch of line) {
+            if (ch === '{') openBraces++;
+            if (ch === '}') openBraces--;
+          }
+
+          if (line.includes('public static void main')) {
+            hasMain = true;
+            return;
+          }
+          if (line.startsWith('public class ') || line === '{' || line === '}') {
+            return;
+          }
+
+          // Lỗi viết thường string hoặc system
+          if (/^string\s+/i.test(line) && !line.startsWith('String ')) {
+            errors.push(`Dòng ${lineNum}: Kiểu chữ "String" bắt buộc phải viết HOA chữ S đầu tiên nhé!`);
+            return;
+          }
+          if (/^system\.out\.print/i.test(line) && !line.startsWith('System.')) {
+            errors.push(`Dòng ${lineNum}: Chữ "System" bắt buộc phải viết HOA chữ S đầu tiên nhé!`);
+            return;
+          }
+
+          // Kiểm tra dấu chấm phẩy
+          if (!line.endsWith(';')) {
+            errors.push(`Dòng ${lineNum}: Úi! Quên mất dấu chấm phẩy (;) ở cuối câu lệnh rồi!`);
+            return;
+          }
+
+          const stmt = line.slice(0, -1).trim();
+
+          try {
+            // 1. Khai báo biến: int / double / String
+            const declMatch = stmt.match(/^(int|double|String)\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*(.+)$/);
+            if (declMatch) {
+              const varType = declMatch[1];
+              const varName = declMatch[2];
+              const rhs = declMatch[3].trim();
+
+              if (varName in vars) {
+                errors.push(`Dòng ${lineNum}: Chiếc hộp tên "${varName}" đã được tạo trước đó rồi!`);
+                return;
+              }
+
+              const evaluated = evaluateJavaValue(rhs, vars);
+              if (varType === 'String' && evaluated.type !== 'String') {
+                errors.push(`Dòng ${lineNum}: Hộp "${varName}" kiểu String chỉ đựng chữ trong ngoặc kép " " thôi nhé!`);
+                return;
+              }
+              if ((varType === 'int' || varType === 'double') && evaluated.type === 'String') {
+                errors.push(`Dòng ${lineNum}: Hộp "${varName}" kiểu ${varType} chỉ đựng số, không bỏ chữ vào được!`);
+                return;
+              }
+
+              let finalVal = evaluated.value;
+              if (varType === 'int') {
+                finalVal = Math.trunc(Number(finalVal));
+              } else if (varType === 'double') {
+                finalVal = Number(Number(finalVal).toFixed(4));
+              }
+
+              vars[varName] = { type: varType, value: finalVal };
+              return;
+            }
+
+            // 2. Gán lại giá trị biến đã tồn tại
+            const assignMatch = stmt.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*(.+)$/);
+            if (assignMatch) {
+              const varName = assignMatch[1];
+              const rhs = assignMatch[2].trim();
+              if (!(varName in vars)) {
+                errors.push(`Dòng ${lineNum}: Em chưa chọn loại hộp (int, double hoặc String) cho biến "${varName}"!`);
+                return;
+              }
+              const evaluated = evaluateJavaValue(rhs, vars);
+              let finalVal = evaluated.value;
+              if (vars[varName].type === 'int') finalVal = Math.trunc(Number(finalVal));
+              if (vars[varName].type === 'double') finalVal = Number(Number(finalVal).toFixed(4));
+              vars[varName].value = finalVal;
+              return;
+            }
+
+            // 3. Lệnh in ra màn hình System.out.println(...)
+            const printMatch = stmt.match(/^System\.out\.println?\s*\((.*)\)$/);
+            if (printMatch) {
+              const inside = printMatch[1].trim();
+              if (inside === '') {
+                outputs.push('');
+                return;
+              }
+              const evaluated = evaluateJavaValue(inside, vars);
+              let displayStr = String(evaluated.value);
+              if (typeof evaluated.value === 'number' && !Number.isInteger(evaluated.value)) {
+                displayStr = String(Number(evaluated.value.toFixed(2)));
+              }
+              outputs.push(displayStr);
+              return;
+            }
+
+            errors.push(`Dòng ${lineNum}: Máy tính chưa hiểu câu lệnh "${line}".`);
+          } catch (err) {
+            errors.push(`Dòng ${lineNum}: ${err.message}`);
+          }
+        });
+
+        if (!hasMain) {
+          errors.unshift('Thiếu khung chương trình chính: public static void main(String[] args)');
+        }
+        if (openBraces !== 0) {
+          errors.push('Số dấu ngoặc nhọn mở { và đóng } chưa khớp nhau!');
+        }
+
+        return { outputs, errors, vars };
+      }
+
+      // ==================== 4. CHƯƠNG TRÌNH MẪU (TAB 2) ====================
+      const samples = {
+        hero: `public class HoSoNhanVat {
+    public static void main(String[] args) {
+        String tenNhanVat = "Rong Lua Tia Chop";
+        int capDo = 12;
+        int mauHP = 500;
+        double sucManh = 85.5;
+
+        System.out.println("=== HO SO SIEU ANH HUNG ===");
+        System.out.println("Ten nhan vat: " + tenNhanVat);
+        System.out.println("Cap do hien tai: " + capDo);
+        System.out.println("Chi so mau HP: " + mauHP);
+        System.out.println("Suc manh tan cong: " + sucManh);
+    }
+}`,
+        canteen: `public class ThuNganCangTin {
+    public static void main(String[] args) {
+        int giaBanhMi = 15000;
+        int giaHopSua = 8000;
+        int tienKhachDua = 50000;
+
+        int tongTien = giaBanhMi + giaHopSua;
+        int tienThua = tienKhachDua - tongTien;
+
+        System.out.println("--- HOA DON CANG-TIN ---");
+        System.out.println("Tong tien mua do: " + tongTien + " dong");
+        System.out.println("Tien thua tra khach: " + tienThua + " dong");
+    }
+}`,
+        dog: `public class CoMayTuoiCun {
+    public static void main(String[] args) {
+        String tenEm = "Minh Khoi";
+        int namSinh = 2016;
+        int namHienTai = 2026;
+
+        int tuoiCuaEm = namHienTai - namSinh;
+        int tuoiCunCung = tuoiCuaEm * 7;
+
+        System.out.println("Xin chao: " + tenEm);
+        System.out.println("Tuoi that cua em la: " + tuoiCuaEm + " tuoi");
+        System.out.println("Neu la Cun cung, em da: " + tuoiCunCung + " tuoi roi day!");
+    }
+}`,
+        milktea: `public class DoiLiXiTraSua {
+    public static void main(String[] args) {
+        int tienLiXi = 100000;
+        int giaTraSua = 30000;
+
+        int soLyMuaDuoc = tienLiXi / giaTraSua;
+        int tienConDu = tienLiXi - (soLyMuaDuoc * giaTraSua);
+
+        System.out.println("So tien li xi: " + tienLiXi + " dong");
+        System.out.println("Em mua duoc: " + soLyMuaDuoc + " ly tra sua!");
+        System.out.println("So tien con du lai: " + tienConDu + " dong");
+    }
+}`
+      };
+
+      const sampleEditor = document.getElementById('sampleEditor');
+      const sampleConsole = document.getElementById('sampleConsole');
+      const samplePills = document.querySelectorAll('#samplePills .pill-btn');
+
+      sampleEditor.value = samples.hero;
+
+      samplePills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          samplePills.forEach((p) => p.classList.remove('active'));
+          pill.classList.add('active');
+          sampleEditor.value = samples[pill.dataset.sample];
+          sampleConsole.className = 'console-box';
+          sampleConsole.textContent = 'Bấm nút "▶ Chạy Code" để xem kết quả...';
+        });
+      });
+
+      document.getElementById('runSampleBtn').addEventListener('click', () => {
+        const res = runSimulatedJava(sampleEditor.value);
+        if (res.errors.length > 0) {
+          sampleConsole.className = 'console-box console-error';
+          sampleConsole.textContent = '🐞 PHÁT HIỆN LỖI (BUG):\n' + res.errors.join('\n');
+        } else {
+          sampleConsole.className = 'console-box';
+          sampleConsole.textContent = res.outputs.join('\n');
+        }
+      });
+
+      document.getElementById('clearSampleConsole').addEventListener('click', () => {
+        sampleConsole.className = 'console-box';
+        sampleConsole.textContent = '';
+      });
+
+      // ==================== 5. 5 BÀI TẬP THỰC CHIẾN DẠNG ACCORDION (TAB 3) ====================
+      const exercises = [
+        {
+          id: 0,
+          stars: '⭐',
+          title: 'Bài 1: Thẻ thông tin thú cưng',
+          desc: 'Tạo 3 chiếc hộp biến để lưu thông tin thú cưng của em: String tenThuCung, int tuoi, và double canNang. Sau đó dùng System.out.println để in cả 3 thông tin này ra màn hình!',
+          hint: 'Khai báo thêm biến double canNang = 4.5; rồi viết 3 dòng System.out.println("Ten: " + tenThuCung); tương tự cho tuổi và cân nặng.',
+          starter: `public class ThuCungCuaEm {
+    public static void main(String[] args) {
+        String tenThuCung = "Miu Miu";
+        int tuoi = 2;
+        // Tạo thêm biến double canNang và in cả 3 thông tin ra nhé:
+        
+    }
+}`,
+          check: (outputs, vars) =>
+            'tenThuCung' in vars &&
+            'tuoi' in vars &&
+            'canNang' in vars &&
+            outputs.length >= 3
+        },
+        {
+          id: 1,
+          stars: '⭐',
+          title: 'Bài 2: Siêu máy tính cộng và nhân',
+          desc: 'Cho sẵn hai biến int a = 12; và int b = 5;. Em hãy tạo thêm biến tong = a + b; và tich = a * b;, sau đó in kết quả tổng và tích ra màn hình.',
+          hint: 'Viết: int tong = a + b; và int tich = a * b; rồi dùng System.out.println("Tong la: " + tong); để in ra.',
+          starter: `public class SieuMayTinh {
+    public static void main(String[] args) {
+        int a = 12;
+        int b = 5;
+        // Tính tổng, tích và in ra màn hình bên dưới:
+        
+    }
+}`,
+          check: (outputs, vars) =>
+            'tong' in vars &&
+            'tich' in vars &&
+            outputs.length >= 2
+        },
+        {
+          id: 2,
+          stars: '⭐⭐',
+          title: 'Bài 3: Tính tiền mua đồ dùng học tập',
+          desc: 'Một quyển vở giá 8000 đồng (int giaVo = 8000;). Em mua 5 quyển (int soLuong = 5;). Hãy tính tổng số tiền phải trả (int tongTien = giaVo * soLuong;) và in hóa đơn ra màn hình!',
+          hint: 'Dùng phép nhân * giữa giaVo và soLuong để lưu vào biến tongTien, sau đó in biến tongTien ra màn hình.',
+          starter: `public class MuaDoHocTap {
+    public static void main(String[] args) {
+        int giaVo = 8000;
+        int soLuong = 5;
+        // Tính tongTien và in ra màn hình nhé:
+        
+    }
+}`,
+          check: (outputs, vars) =>
+            'tongTien' in vars &&
+            outputs.some((line) => line.includes(String(vars.tongTien.value)))
+        },
+        {
+          id: 3,
+          stars: '⭐⭐',
+          title: 'Bài 4: Cỗ máy du hành thời gian',
+          desc: 'Khai báo năm sinh của em (ví dụ: int namSinh = 2016;) và int namHienTai = 2026;. Hãy tính số tuổi hiện tại (tuoiHienTai) và số tuổi của em vào năm 2050 (tuoiNam2050 = 2050 - namSinh;), rồi in cả hai ra màn hình!',
+          hint: 'Tạo hai biến int tuoiHienTai = namHienTai - namSinh; và int tuoiNam2050 = 2050 - namSinh; rồi in ra bằng 2 lệnh System.out.println.',
+          starter: `public class DuHanhThoiGian {
+    public static void main(String[] args) {
+        int namSinh = 2016;
+        int namHienTai = 2026;
+        // Tính tuoiHienTai và tuoiNam2050 rồi in ra nhé:
+        
+    }
+}`,
+          check: (outputs, vars) =>
+            'tuoiHienTai' in vars &&
+            'tuoiNam2050' in vars &&
+            outputs.length >= 2
+        },
+        {
+          id: 4,
+          stars: '⭐⭐⭐',
+          title: 'Bài 5: Nhà thám hiểm đổi đơn vị thời gian',
+          desc: 'Cho biến int soGio = 3; (3 giờ). Em hãy viết chương trình tự động đổi ra số phút (int soPhut = soGio * 60;) và số giây (int soGiay = soGio * 3600;), sau đó in cả hai kết quả ra màn hình!',
+          hint: '1 giờ có 60 phút và 3600 giây. Hãy tạo biến soPhut và soGiay rồi dùng System.out.println để hiển thị chúng.',
+          starter: `public class DoiDonViThoiGian {
+    public static void main(String[] args) {
+        int soGio = 3;
+        // Tính soPhut, soGiay và in ra màn hình:
+        
+    }
+}`,
+          check: (outputs, vars) =>
+            'soPhut' in vars &&
+            'soGiay' in vars &&
+            outputs.length >= 2
+        }
+      ];
+
+      let currentExIdx = 0;
+      const completedEx = new Set();
+      const exListEl = document.getElementById('exList');
+      const exEditor = document.getElementById('exEditor');
+      const exConsole = document.getElementById('exConsole');
+      const exFeedback = document.getElementById('exFeedback');
+
+      function renderExList() {
+        exListEl.innerHTML = '';
+        exercises.forEach((ex, idx) => {
+          const isOpen = idx === currentExIdx;
+          const isDone = completedEx.has(idx);
+
+          const item = document.createElement('div');
+          item.className = 'ex-item' + (isOpen ? ' active' : '') + (isDone ? ' done' : '');
+
+          // Phần tiêu đề bài tập
+          const header = document.createElement('div');
+          header.className = 'ex-header';
+          header.innerHTML = `
+            <div class="ex-header-left">
+              <span class="ex-arrow">▶</span>
+              <span>${isDone ? '✅ ' : ''}${ex.title}</span>
+            </div>
+            <span class="star-tag">${ex.stars}</span>
+          `;
+
+          header.addEventListener('click', () => {
+            if (currentExIdx !== idx) {
+              selectExercise(idx);
+            }
+          });
+
+          // Phần mô tả chi tiết hiển thị NGAY BÊN DƯỚI tên bài
+          const body = document.createElement('div');
+          body.className = 'ex-body';
+
+          const descP = document.createElement('p');
+          descP.className = 'ex-desc-text';
+          descP.textContent = ex.desc;
+
+          const actionsDiv = document.createElement('div');
+          actionsDiv.className = 'ex-actions';
+
+          const hintBtn = document.createElement('button');
+          hintBtn.type = 'button';
+          hintBtn.className = 'btn btn-warning';
+          hintBtn.style.cssText = 'padding:7px 12px; font-size:0.88rem;';
+          hintBtn.textContent = '💡 Xem gợi ý';
+
+          const resetBtn = document.createElement('button');
+          resetBtn.type = 'button';
+          resetBtn.className = 'btn btn-outline';
+          resetBtn.style.cssText = 'padding:7px 12px; font-size:0.88rem;';
+          resetBtn.textContent = '🔄 Nạp lại khung mẫu';
+
+          const hintDiv = document.createElement('div');
+          hintDiv.className = 'hint-box';
+          hintDiv.textContent = '💡 Gợi ý: ' + ex.hint;
+
+          hintBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            hintDiv.classList.toggle('show');
+          });
+
+          resetBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            exEditor.value = ex.starter;
+            exFeedback.className = 'feedback-banner';
+          });
+
+          actionsDiv.appendChild(hintBtn);
+          actionsDiv.appendChild(resetBtn);
+          body.appendChild(descP);
+          body.appendChild(actionsDiv);
+          body.appendChild(hintDiv);
+
+          item.appendChild(header);
+          item.appendChild(body);
+          exListEl.appendChild(item);
+        });
+      }
+
+      function selectExercise(idx) {
+        currentExIdx = idx;
+        const ex = exercises[idx];
+        exEditor.value = ex.starter;
+        exConsole.className = 'console-box';
+        exConsole.textContent = 'Gõ code xong bấm "✅ Kiểm tra & Chạy bài" nhé!';
+        exFeedback.className = 'feedback-banner';
+        renderExList();
+      }
+
+      document.getElementById('runExBtn').addEventListener('click', () => {
+        const res = runSimulatedJava(exEditor.value);
+        if (res.errors.length > 0) {
+          exConsole.className = 'console-box console-error';
+          exConsole.textContent = '🐞 CÓ LỖI TRONG CODE:\n' + res.errors.join('\n');
+          exFeedback.className = 'feedback-banner show feedback-err';
+          exFeedback.textContent = 'Em hãy sửa lỗi theo hướng dẫn màu đỏ ở trên rồi bấm kiểm tra lại nhé!';
+          return;
+        }
+
+        exConsole.className = 'console-box';
+        exConsole.textContent = res.outputs.join('\n');
+
+        const ex = exercises[currentExIdx];
+        if (ex.check(res.outputs, res.vars)) {
+          if (!completedEx.has(currentExIdx)) {
+            completedEx.add(currentExIdx);
+            document.getElementById('exScore').textContent = completedEx.size;
+            launchConfetti();
+          }
+          renderExList();
+          exFeedback.className = 'feedback-banner show feedback-ok';
+          exFeedback.textContent = '🎉 Tuyệt vời! Em đã hoàn thành ' + ex.title + ' và nhận được ngôi sao!';
+        } else {
+          exFeedback.className = 'feedback-banner show feedback-err';
+          exFeedback.textContent = '🤔 Code chạy được rồi nhưng chưa tạo đủ biến hoặc chưa in đủ kết quả theo đề bài. Xem gợi ý ngay dưới tên bài nhé!';
+        }
+      });
+
+      selectExercise(0);
+
+      // ==================== 6. 10 CÂU HỎI ÔN TẬP ĐA DẠNG (TAB 4) ====================
+      const questions = [
+        {
+          type: 'mcq',
+          badge: 'Dạng 1: Trắc nghiệm 4 lựa chọn',
+          prompt: 'Chiếc hộp biến kiểu "int" dùng để cất giữ loại dữ liệu nào?',
+          options: [
+            'A. Số nguyên tròn trịa (như 10, 25)',
+            'B. Câu chữ dài (như "Xin chao")',
+            'C. Số có dấu chấm thập phân (như 3.14)',
+            'D. Hình ảnh và âm thanh'
+          ],
+          answer: 0,
+          explain: 'Chính xác! int (viết tắt của Integer) dùng để lưu các số nguyên.'
+        },
+        {
+          type: 'mcq',
+          badge: 'Dạng 1: Trắc nghiệm 4 lựa chọn',
+          prompt: 'Để lưu chiều cao 1.42 mét của một bạn học sinh, ta nên chọn kiểu biến nào?',
+          options: ['A. int', 'B. double', 'C. String', 'D. println'],
+          answer: 1,
+          explain: 'Tuyệt vời! 1.42 là số thập phân nên ta dùng kiểu double nhé.'
+        },
+        {
+          type: 'tf',
+          badge: 'Dạng 2: Đúng hay Sai',
+          prompt: 'Đúng hay Sai: Khi khai báo biến String ten = "Lan";, chữ "String" bắt buộc phải viết HOA chữ S đầu tiên.',
+          options: ['✅ Đúng', '❌ Sai'],
+          answer: 0,
+          explain: 'Đúng rồi! Trong Java, kiểu String luôn phải viết hoa chữ S đầu tiên.'
+        },
+        {
+          type: 'tf',
+          badge: 'Dạng 2: Đúng hay Sai',
+          prompt: 'Đúng hay Sai: Trong lập trình Java, để thực hiện phép nhân hai số, ta dùng chữ cái "x" (ví dụ: 5 x 4).',
+          options: ['✅ Đúng', '❌ Sai'],
+          answer: 1,
+          explain: 'Sai nhé! Trong Java, phép nhân phải dùng dấu sao * (ví dụ: 5 * 4).'
+        },
+        {
+          type: 'fill',
+          badge: 'Dạng 3: Điền từ còn thiếu vào chỗ trống',
+          prompt: 'Điền kiểu dữ liệu thích hợp vào chỗ trống để tạo biến lưu số kẹo:\n_______ soKeo = 20;',
+          placeholder: 'Gõ int, double hoặc String...',
+          answer: 'int',
+          explain: 'Chính xác! 20 là số nguyên nên ta điền int.'
+        },
+        {
+          type: 'fill',
+          badge: 'Dạng 3: Điền ký hiệu phép toán',
+          prompt: 'Điền dấu phép toán còn thiếu để nối chữ với biến tuổi:\nSystem.out.println("Tuoi em la: " ___ tuoi);',
+          placeholder: 'Gõ 1 dấu phép toán...',
+          answer: '+',
+          explain: 'Chuẩn luôn! Dấu cộng + dùng để ghép chuỗi chữ với giá trị của biến.'
+        },
+        {
+          type: 'mcq',
+          badge: 'Dạng 4: Chọn câu lệnh khai báo chuẩn',
+          prompt: 'Câu lệnh nào dưới đây khai báo biến lưu tên món ăn yêu thích ĐÚNG quy tắc Java?',
+          options: [
+            'A. String monAn = Ga ran;',
+            'B. string monAn = "Ga ran";',
+            'C. String monAn = "Ga ran";',
+            'D. int monAn = "Ga ran";'
+          ],
+          answer: 2,
+          explain: 'Xuất sắc! Đúng kiểu String viết hoa chữ S, giá trị nằm trong ngoặc kép " " và có dấu chấm phẩy ; ở cuối.'
+        },
+        {
+          type: 'match',
+          badge: 'Dạng 5: Trò chơi Nối cặp tương ứng',
+          prompt: 'Bấm chọn 1 thẻ ở cột bên TRÁI, sau đó bấm chọn thẻ giải thích tương ứng ở cột bên PHẢI để nối đúng cả 4 cặp:',
+          pairs: [
+            { left: 'int diem = 10;', right: 'Hộp đựng số nguyên' },
+            { left: 'double cao = 1.35;', right: 'Hộp đựng số thập phân' },
+            { left: 'String lop = "4A";', right: 'Hộp đựng văn bản chữ' },
+            { left: 'a * b', right: 'Phép nhân hai số a và b' }
+          ],
+          explain: 'Quá siêu! Em đã nắm vững tất cả các kiểu hộp biến và phép nhân trong Java!'
+        },
+        {
+          type: 'bughunt',
+          badge: 'Dạng 6: Thợ săn bọ (Bấm vào dòng bị lỗi)',
+          prompt: 'Có 1 con bọ (Bug) đang trốn trong đoạn code dưới đây. Em hãy bấm chuột trực tiếp vào DÒNG BỊ LỖI:',
+          lines: [
+            'public class TimBo1 {',
+            '    public static void main(String[] args) {',
+            '        int soTao = 10;',
+            '        String tenBan = Nam;',
+            '        System.out.println(tenBan);',
+            '    }',
+            '}'
+          ],
+          bugLineIdx: 3,
+          explain: 'Bắt trúng bọ rồi! Dòng 4 thiếu cặp dấu ngoặc kép " " bao quanh chữ Nam ("Nam").'
+        },
+        {
+          type: 'bughunt',
+          badge: 'Dạng 6: Thợ săn bọ (Bấm vào dòng bị lỗi)',
+          prompt: 'Thử thách cuối cùng! Hãy tìm và bấm vào DÒNG BỊ LỖI trong đoạn code tính tiền sau:',
+          lines: [
+            'public class TimBo2 {',
+            '    public static void main(String[] args) {',
+            '        int giaBanh = 15000;',
+            '        int soLuong = 2;',
+            '        int tong = giaBanh x soLuong;',
+            '        System.out.println(tong);',
+            '    }',
+            '}'
+          ],
+          bugLineIdx: 4,
+          explain: 'Tuyệt vời! Ở dòng 5 phải dùng dấu sao * để nhân (giaBanh * soLuong) chứ không dùng chữ x.'
+        }
+      ];
+
+      let currentQIdx = 0;
+      const solvedQuestions = new Set();
+      let selectedLeftMatch = null;
+      let matchedPairsCount = 0;
+
+      const quizProgressEl = document.getElementById('quizProgress');
+      const qTypeBadgeEl = document.getElementById('qTypeBadge');
+      const qPromptEl = document.getElementById('qPrompt');
+      const qBodyEl = document.getElementById('qBody');
+      const qFeedbackEl = document.getElementById('qFeedback');
+
+      function renderQuizProgress() {
+        quizProgressEl.innerHTML = '';
+        questions.forEach((_, idx) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'q-dot' + (idx === currentQIdx ? ' current' : '') + (solvedQuestions.has(idx) ? ' correct' : '');
+          dot.textContent = idx + 1;
+          dot.addEventListener('click', () => renderQuestion(idx));
+          quizProgressEl.appendChild(dot);
+        });
+      }
+
+      function markQuestionSolved(idx, message) {
+        if (!solvedQuestions.has(idx)) {
+          solvedQuestions.add(idx);
+          document.getElementById('quizScore').textContent = solvedQuestions.size;
+          launchConfetti();
+        }
+        qFeedbackEl.className = 'feedback-banner show feedback-ok';
+        qFeedbackEl.textContent = '🎉 ' + message;
+        renderQuizProgress();
+      }
+
+      function renderQuestion(idx) {
+        currentQIdx = idx;
+        const q = questions[idx];
+        qTypeBadgeEl.textContent = `Câu ${idx + 1}/10 • ${q.badge}`;
+        qPromptEl.style.whiteSpace = 'pre-line';
+        qPromptEl.textContent = q.prompt;
+        qBodyEl.innerHTML = '';
+        qFeedbackEl.className = 'feedback-banner';
+
+        if (q.type === 'mcq' || q.type === 'tf') {
+          const grid = document.createElement('div');
+          grid.className = 'option-grid';
+          q.options.forEach((optText, oIdx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.textContent = optText;
+            if (solvedQuestions.has(idx) && oIdx === q.answer) {
+              btn.classList.add('is-correct');
+            }
+            btn.addEventListener('click', () => {
+              grid.querySelectorAll('.opt-btn').forEach((b) => b.classList.remove('is-wrong', 'is-correct'));
+              if (oIdx === q.answer) {
+                btn.classList.add('is-correct');
+                markQuestionSolved(idx, q.explain);
+              } else {
+                btn.classList.add('is-wrong');
+                qFeedbackEl.className = 'feedback-banner show feedback-err';
+                qFeedbackEl.textContent = '❌ Chưa chính xác rồi, em thử chọn lại đáp án khác nhé!';
+              }
+            });
+            grid.appendChild(btn);
+          });
+          qBodyEl.appendChild(grid);
+        } else if (q.type === 'fill') {
+          const row = document.createElement('div');
+          row.className = 'input-row';
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.placeholder = q.placeholder;
+          if (solvedQuestions.has(idx)) inp.value = q.answer;
+
+          const checkBtn = document.createElement('button');
+          checkBtn.type = 'button';
+          checkBtn.className = 'btn btn-success';
+          checkBtn.textContent = 'Kiểm tra đáp án';
+
+          checkBtn.addEventListener('click', () => {
+            const userVal = inp.value.trim();
+            if (userVal === q.answer) {
+              markQuestionSolved(idx, q.explain);
+            } else {
+              qFeedbackEl.className = 'feedback-banner show feedback-err';
+              qFeedbackEl.textContent = '❌ Chưa đúng rồi! Em kiểm tra lại chữ hoa/thường và thử lại nhé.';
+            }
+          });
+
+          row.appendChild(inp);
+          row.appendChild(checkBtn);
+          qBodyEl.appendChild(row);
+        } else if (q.type === 'match') {
+          selectedLeftMatch = null;
+          matchedPairsCount = solvedQuestions.has(idx) ? q.pairs.length : 0;
+
+          const container = document.createElement('div');
+          container.className = 'match-container';
+          const leftCol = document.createElement('div');
+          leftCol.className = 'match-col';
+          const rightCol = document.createElement('div');
+          rightCol.className = 'match-col';
+
+          const rightOrder = [2, 0, 3, 1];
+
+          q.pairs.forEach((pair, pIdx) => {
+            const lCard = document.createElement('div');
+            lCard.className = 'match-card' + (solvedQuestions.has(idx) ? ' matched' : '');
+            lCard.textContent = pair.left;
+            lCard.dataset.pairIdx = pIdx;
+
+            lCard.addEventListener('click', () => {
+              if (lCard.classList.contains('matched')) return;
+              leftCol.querySelectorAll('.match-card').forEach((c) => c.classList.remove('selected'));
+              lCard.classList.add('selected');
+              selectedLeftMatch = lCard;
+            });
+            leftCol.appendChild(lCard);
+          });
+
+          rightOrder.forEach((pIdx) => {
+            const rCard = document.createElement('div');
+            rCard.className = 'match-card' + (solvedQuestions.has(idx) ? ' matched' : '');
+            rCard.textContent = q.pairs[pIdx].right;
+            rCard.dataset.pairIdx = pIdx;
+
+            rCard.addEventListener('click', () => {
+              if (rCard.classList.contains('matched')) return;
+              if (!selectedLeftMatch) {
+                qFeedbackEl.className = 'feedback-banner show feedback-err';
+                qFeedbackEl.textContent = '👉 Em hãy bấm chọn 1 thẻ ở cột bên TRÁI trước nhé!';
+                return;
+              }
+              if (selectedLeftMatch.dataset.pairIdx === rCard.dataset.pairIdx) {
+                selectedLeftMatch.classList.remove('selected');
+                selectedLeftMatch.classList.add('matched');
+                rCard.classList.add('matched');
+                selectedLeftMatch = null;
+                matchedPairsCount++;
+                qFeedbackEl.className = 'feedback-banner';
+                if (matchedPairsCount === q.pairs.length) {
+                  markQuestionSolved(idx, q.explain);
+                }
+              } else {
+                qFeedbackEl.className = 'feedback-banner show feedback-err';
+                qFeedbackEl.textContent = '❌ Hai thẻ này chưa khớp với nhau, thử ghép lại nhé!';
+              }
+            });
+            rightCol.appendChild(rCard);
+          });
+
+          container.appendChild(leftCol);
+          container.appendChild(rightCol);
+          qBodyEl.appendChild(container);
+        } else if (q.type === 'bughunt') {
+          const box = document.createElement('div');
+          box.className = 'bug-code-box';
+
+          q.lines.forEach((lineText, lIdx) => {
+            const row = document.createElement('div');
+            row.className = 'bug-line';
+            if (solvedQuestions.has(idx) && lIdx === q.bugLineIdx) {
+              row.classList.add('picked-correct');
+            }
+            row.innerHTML = `<span style="color:#64748b; user-select:none;">${lIdx + 1}</span><span>${escapeHtml(lineText)}</span>`;
+            row.addEventListener('click', () => {
+              box.querySelectorAll('.bug-line').forEach((r) => r.classList.remove('picked-wrong', 'picked-correct'));
+              if (lIdx === q.bugLineIdx) {
+                row.classList.add('picked-correct');
+                markQuestionSolved(idx, q.explain);
+              } else {
+                row.classList.add('picked-wrong');
+                qFeedbackEl.className = 'feedback-banner show feedback-err';
+                qFeedbackEl.textContent = '🔍 Dòng số ' + (lIdx + 1) + ' viết đúng rồi, chú bọ đang trốn ở dòng khác cơ!';
+              }
+            });
+            box.appendChild(row);
+          });
+          qBodyEl.appendChild(box);
+        }
+
+        if (solvedQuestions.has(idx)) {
+          qFeedbackEl.className = 'feedback-banner show feedback-ok';
+          qFeedbackEl.textContent = '🎉 ' + q.explain;
+        }
+
+        document.getElementById('prevQBtn').disabled = idx === 0;
+        document.getElementById('nextQBtn').disabled = idx === questions.length - 1;
+        renderQuizProgress();
+      }
+
+      document.getElementById('prevQBtn').addEventListener('click', () => {
+        if (currentQIdx > 0) renderQuestion(currentQIdx - 1);
+      });
+
+      document.getElementById('nextQBtn').addEventListener('click', () => {
+        if (currentQIdx < questions.length - 1) renderQuestion(currentQIdx + 1);
+      });
+
+      document.getElementById('resetQuizBtn').addEventListener('click', () => {
+        solvedQuestions.clear();
+        document.getElementById('quizScore').textContent = '0';
+        renderQuestion(0);
+      });
+
+      function escapeHtml(str) {
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      // ==================== 7. HIỆU ỨNG PHÁO GIẤY ====================
+      function launchConfetti() {
+        const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
+        for (let i = 0; i < 28; i++) {
+          const piece = document.createElement('div');
+          piece.className = 'confetti';
+          piece.style.left = Math.random() * 100 + 'vw';
+          piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          piece.style.animationDuration = (1.8 + Math.random() * 1.4) + 's';
+          document.body.appendChild(piece);
+          setTimeout(() => piece.remove(), 3200);
+        }
+      }
+
+      renderQuestion(0);
+    })();
+  </script>
+</body>
+</html>

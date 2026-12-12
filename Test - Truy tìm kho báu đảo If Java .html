@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cuộc Phiêu Lưu Đảo Kho Báu Java — Thử Thách Câu Lệnh IF</title>
+  <style>
+    :root {
+      --bg-sky: linear-gradient(135deg, #0f172a 0%, #1e1b4b 45%, #312e81 100%);
+      --gold: #f59e0b;
+      --gold-light: #fef08a;
+      --emerald: #10b981;
+      --cyan: #06b6d4;
+      --rose: #f43f5e;
+      --card: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg-sky);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    /* TOP BANNER & MAP */
+    .game-header {
+      background: linear-gradient(120deg, #f59e0b, #ea580c, #db2777);
+      color: white;
+      border-radius: 24px;
+      padding: 20px 28px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      border: 3px solid #fde047;
+    }
+
+    .game-header h1 {
+      font-size: 1.7rem;
+      font-weight: 900;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.25);
+    }
+
+    .player-hud {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.35);
+      padding: 10px 16px;
+      border-radius: 16px;
+      font-weight: 700;
+    }
+
+    .hud-btn {
+      background: rgba(255, 255, 255, 0.22);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      color: white;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* TREASURE MAP STEPPER */
+    .treasure-map {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 4px solid #b45309;
+      border-radius: 22px;
+      padding: 18px 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .map-title {
+      font-weight: 900;
+      color: #78350f;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .map-track {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      align-items: center;
+    }
+
+    @media (max-width: 850px) {
+      .map-track { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .stage-node {
+      background: #fffbeb;
+      border: 3px solid #d97706;
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .stage-node:hover { transform: translateY(-3px); }
+
+    .stage-node.active {
+      background: #f59e0b;
+      color: white;
+      border-color: #78350f;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35);
+    }
+
+    .stage-node.cleared {
+      background: #10b981;
+      color: white;
+      border-color: #065f46;
+    }
+
+    .stage-node.boss {
+      border-color: #e11d48;
+      background: #ffe4e6;
+    }
+
+    .stage-node.boss.active {
+      background: #e11d48;
+      color: white;
+    }
+
+    .stage-node.boss.cleared {
+      background: #10b981;
+      color: white;
+      border-color: #065f46;
+    }
+
+    .stage-node.treasure-chest {
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      border-color: #78350f;
+      color: #451a03;
+      font-weight: 900;
+    }
+
+    .stage-icon { font-size: 1.65rem; display: block; margin-bottom: 4px; }
+    .stage-label { font-size: 0.85rem; font-weight: 800; }
+
+    /* MAIN ARENA */
+    .arena-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 920px) {
+      .arena-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .gate-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      margin-bottom: 10px;
+    }
+
+    .badge-normal { background: #dbeafe; color: #1d4ed8; }
+    .badge-boss { background: #ffe4e6; color: #be123c; }
+
+    .story-box {
+      background: #f8fafc;
+      border-left: 5px solid #f59e0b;
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin: 12px 0;
+      font-size: 1rem;
+    }
+
+    .req-box {
+      background: #eff6ff;
+      border: 2px dashed #60a5fa;
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-top: 12px;
+      font-size: 0.97rem;
+    }
+
+    /* INVENTORY BAG */
+    .backpack-card {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      color: white;
+      border: 2px solid #475569;
+      border-radius: 22px;
+      padding: 20px 24px;
+    }
+
+    .loot-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 800px) {
+      .loot-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .loot-slot {
+      background: rgba(255, 255, 255, 0.07);
+      border: 2px dashed #64748b;
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+      min-height: 115px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .loot-slot.unlocked {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(16, 185, 129, 0.25));
+      border: 2px solid #fbbf24;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.25);
+    }
+
+    /* EDITOR & CONSOLE */
+    .editor-box {
+      background: #0f172a;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #334155;
+      margin-bottom: 14px;
+    }
+
+    .editor-top {
+      background: #1e293b;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #e2e8f0;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    textarea.code-input {
+      width: 100%;
+      min-height: 270px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: none;
+      padding: 16px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.98rem;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+    }
+
+    .console-out {
+      background: #020617;
+      color: #4ade80;
+      font-family: 'Consolas', monospace;
+      padding: 14px 16px;
+      min-height: 120px;
+      white-space: pre-wrap;
+      font-size: 0.95rem;
+    }
+
+    .console-err {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.15);
+      border-left: 4px solid #ef4444;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 800;
+      font-size: 0.96rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn-attack { background: linear-gradient(120deg, #10b981, #059669); color: white; }
+    .btn-gold { background: linear-gradient(120deg, #f59e0b, #d97706); color: white; }
+    .btn-outline { background: white; border: 2px solid #cbd5e1; color: #1e293b; }
+
+    .feedback-msg {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .feedback-msg.show { display: block; }
+    .fb-ok { background: #dcfce7; color: #166534; border: 2px solid #4ade80; }
+    .fb-err { background: #fee2e2; color: #991b1b; border: 2px solid #f87171; }
+
+    /* MODALS (START, REWARD CHEST, FINAL VICTORY) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal-box {
+      background: white;
+      border-radius: 26px;
+      max-width: 540px;
+      width: 100%;
+      padding: 32px;
+      text-align: center;
+      border: 4px solid #f59e0b;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.75); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-box input {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      font-size: 1.08rem;
+      margin: 16px 0;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .reward-reveal {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 3px dashed #d97706;
+      border-radius: 18px;
+      padding: 20px;
+      margin: 16px 0;
+    }
+
+    .confetti {
+      position: fixed;
+      width: 11px;
+      height: 11px;
+      top: -12px;
+      z-index: 10000;
+      pointer-events: none;
+      animation: fall 2.8s linear forwards;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- MODAL NHẬP TÊN NHÀ THÁM HIỂM -->
+  <div id="startModal" class="modal-overlay show">
+    <div class="modal-box">
+      <div style="font-size:3.5rem; margin-bottom:8px;">🏴‍☠️🗺️💎</div>
+      <h2 style="font-size:1.65rem; color:#b45309; font-weight:900;">TRUY TÌM KHO BÁU ĐẢO JAVA</h2>
+      <p style="margin-top:8px; color:#475569;">
+        Vượt qua <strong>5 Cánh Cửa Thử Thách</strong> bằng sức mạnh câu lệnh <code>if - else</code> để mở rương báu bí ẩn và nhận những bảo vật ngẫu nhiên độc nhất vô nhị!
+      </p>
+      <input type="text" id="heroNameInput" placeholder="Nhập tên Nhà Thám Hiểm của em..." maxlength="30" />
+      <button type="button" id="startAdventureBtn" class="btn btn-gold" style="width:100%; justify-content:center; font-size:1.1rem; padding:14px;">
+        🚀 BẮT ĐẦU HÀNH TRÌNH!
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL MỞ RƯƠNG PHẦN THƯỞNG NGẪU NHIÊN MỖI CỬA -->
+  <div id="rewardModal" class="modal-overlay">
+    <div class="modal-box">
+      <div style="font-size:3.2rem;">🎁✨</div>
+      <h2 id="rewardTitle" style="color:#059669; font-size:1.5rem; font-weight:900; margin-top:6px;">VƯỢT CỬA THÀNH CÔNG!</h2>
+      <p style="color:#475569; margin-top:4px;">Em vừa mở được một chiếc Rương Bí Ẩn và nhận được phần thưởng ngẫu nhiên:</p>
+      <div class="reward-reveal">
+        <div id="rewardIcon" style="font-size:3.5rem;">🦄</div>
+        <div id="rewardName" style="font-size:1.3rem; font-weight:900; color:#92400e; margin-top:6px;"></div>
+        <div id="rewardDesc" style="font-size:0.95rem; color:#78350f; margin-top:4px;"></div>
+      </div>
+      <button type="button" id="closeRewardBtn" class="btn btn-attack" style="width:100%; justify-content:center; padding:13px;">
+        ➡️ Cất vào ba-lô &amp; Đi tiếp!
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL CHINH PHỤC KHO BÁU CUỐI CÙNG -->
+  <div id="victoryModal" class="modal-overlay">
+    <div class="modal-box" style="max-width:620px; background:linear-gradient(135deg, #fffbeb, #fef3c7);">
+      <div style="font-size:4rem;">👑🏆💎</div>
+      <h2 style="font-size:1.75rem; color:#b45309; font-weight:900;">CHÚC MỪNG NHÀ VÔ ĐỊCH <span id="vicHeroName"></span>!</h2>
+      <p style="margin:10px 0; font-size:1.05rem; color:#78350f;">
+        Em đã đánh bại <strong>Trùm Cuối Rồng Lửa</strong>, vượt qua toàn bộ 5 cửa ải câu lệnh <code>if</code> và chính thức mở khóa <strong>Vương Miện Kim Cương Đảo Java</strong>!
+      </p>
+      <div id="finalLootSummary" style="background:white; border-radius:16px; padding:14px; border:2px solid #f59e0b; text-align:left; margin:14px 0; font-size:0.95rem;"></div>
+      <button type="button" id="closeVictoryBtn" class="btn btn-gold" style="width:100%; justify-content:center; padding:14px; font-size:1.08rem;">
+        🎉 Tuyệt vời! Xem lại thành tích của em
+      </button>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- HEADER -->
+    <div class="game-header">
+      <div>
+        <h1>🏴‍☠️ CUỘC PHIÊU LƯU ĐẢO KHO BÁU JAVA</h1>
+        <p>Thử thách Game Funny về câu lệnh điều kiện <code>if - else</code> (4 Cửa Ải + 1 Trùm Cuối)</p>
+      </div>
+      <div class="player-hud">
+        <span>🧭 Thám hiểm: <strong id="hudName">Nhà Thám Hiểm</strong></span>
+        <span>•</span>
+        <span>🗝️ Đã mở: <strong id="hudCleared">0</strong>/5 cửa</span>
+        <button type="button" id="soundBtn" class="hud-btn">🔊 Bật</button>
+      </div>
+    </div>
+
+    <!-- BẢN ĐỒ KHO BÁU 5 CỬA + RƯƠNG BÁU -->
+    <div class="treasure-map">
+      <div class="map-title">
+        <span>🗺️ BẢN ĐỒ HÀNH TRÌNH CHINH PHỤC ĐẢO KHO BÁU (Bấm vào từng cửa để thử thách)</span>
+        <span style="font-size:0.9rem;">Mỗi cửa vượt qua nhận ngay 1 bảo vật ngẫu nhiên!</span>
+      </div>
+      <div class="map-track" id="mapTrack"></div>
+    </div>
+
+    <!-- KHU VỰC CHIẾN ĐẤU CHÍNH -->
+    <div class="arena-grid">
+      <!-- CỘT TRÁI: CÂU CHUYỆN & ĐỀ BÀI -->
+      <div class="card">
+        <span id="stageBadge" class="gate-badge badge-normal">Cửa 1 • Mức độ: Vừa phải</span>
+        <h2 id="stageTitle" style="font-size:1.42rem; color:#1e293b; margin-bottom:8px;"></h2>
+        <div id="stageStory" class="story-box"></div>
+        <div id="stageReq" class="req-box"></div>
+
+        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" id="resetStageCodeBtn" class="btn btn-outline">🔄 Xóa viết lại khung cơ bản</button>
+        </div>
+      </div>
+
+      <!-- CỘT PHẢI: SOẠN THẢO CODE & CHẠY TEST -->
+      <div class="card" style="background:#f8fafc;">
+        <div class="editor-box">
+          <div class="editor-top">
+            <span>⚔️ Vũ khí Java của em (Gõ code bên dưới)</span>
+            <button type="button" id="runChallengeBtn" class="btn btn-attack" style="padding:7px 16px;">⚡ Tung Chiêu &amp; Chấm Bài</button>
+          </div>
+          <textarea id="codeEditor" class="code-input" spellcheck="false"></textarea>
+        </div>
+
+        <div class="editor-box" style="margin-bottom:0;">
+          <div class="editor-top">
+            <span>🖥️ Màn hình Kết quả &amp; Kiểm tra Tự động</span>
+          </div>
+          <div id="consoleBox" class="console-out">Hãy viết câu lệnh if - else theo yêu cầu bên trái rồi bấm "⚡ Tung Chiêu &amp; Chấm Bài"!</div>
+        </div>
+
+        <div id="stageFeedback" class="feedback-msg"></div>
+      </div>
+    </div>
+
+    <!-- BA-LÔ BẢO VẬT NGẪU NHIÊN -->
+    <div class="backpack-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h3 style="font-size:1.25rem; color:#fde047;">🎒 BA-LÔ BẢO VẬT NGẪU NHIÊN CỦA EM</h3>
+        <span style="font-size:0.9rem; color:#cbd5e1;">Mỗi học sinh nhận được bộ bảo vật ngẫu nhiên khác nhau!</span>
+      </div>
+      <div class="loot-grid" id="lootGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // ==================== 0. ÂM THANH & PHÁO GIẤY ====================
+      let soundOn = true;
+      const soundBtn = document.getElementById('soundBtn');
+      soundBtn.addEventListener('click', () => {
+        soundOn = !soundOn;
+        soundBtn.textContent = soundOn ? '🔊 Bật' : '🔇 Tắt';
+      });
+
+      function playFanfare(isFinal) {
+        if (!soundOn) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          const notes = isFinal
+            ? [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50]
+            : [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.11);
+            gain.gain.setValueAtTime(0.2, ctx.currentTime + i * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.11 + 0.36);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * 0.11);
+            osc.stop(ctx.currentTime + i * 0.11 + 0.37);
+          });
+        } catch (e) {}
+      }
+
+      function shootConfetti(count) {
+        const colors = ['#f59e0b', '#10b981', '#06b6d4', '#f43f5e', '#a855f7', '#fde047'];
+        for (let i = 0; i < (count || 40); i++) {
+          const el = document.createElement('div');
+          el.className = 'confetti';
+          el.style.left = Math.random() * 100 + 'vw';
+          el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          el.style.animationDuration = (1.8 + Math.random() * 1.4) + 's';
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 3300);
+        }
+      }
+
+      // ==================== 1. KHO PHẦN THƯỞNG NGẪU NHIÊN ĐỘC ĐÁO ====================
+      const lootPool = [
+        { icon: '🦄', name: 'Kỳ Lân Bảy Màu Cưỡi Mây', desc: 'Giúp nhà thám hiểm bay vút qua mọi vũng lầy bug!' },
+        { icon: '🍕', name: 'Chiếc Bánh Pizza Vô Hạn', desc: 'Ăn mãi không hết, hồi đầy 100% năng lượng gõ code!' },
+        { icon: '🛡️', name: 'Khiên Chống Lỗi Chấm Phẩy', desc: 'Bảo vệ lập trình viên khỏi mọi con bọ tinh nghịch!' },
+        { icon: '🐉', name: 'Rồng Con Phun Bỏng Ngô', desc: 'Thú cưng siêu dễ thương biết tự làm bỏng ngô khi xem phim!' },
+        { icon: '🚀', name: 'Ván Trượt Phản Lực Siêu Tốc', desc: 'Lướt nhanh như chớp trên mọi đại lộ thuật toán!' },
+        { icon: '🍦', name: 'Kem Ốc Quế Cầu Vồng Không Tan', desc: 'Mát lạnh sảng khoái ngay cả khi đứng cạnh núi lửa!' },
+        { icon: '🪄', name: 'Đũa Phép Gõ Code Nhanh', desc: 'Biến mọi ý tưởng trong đầu thành dòng lệnh mượt mà!' },
+        { icon: '🤖', name: 'Robot Phụ Tá Hài Hước', desc: 'Luôn kể chuyện cười mỗi khi em hoàn thành bài tập!' },
+        { icon: '👟', name: 'Đôi Giày Nhảy Cao Tới Mặt Trăng', desc: 'Chỉ cần nhún nhẹ là chạm tới các vì sao lấp lánh!' },
+        { icon: '🐱', name: 'Mèo Thần Tài Đeo Kính Râm', desc: 'Mang lại may mắn tuyệt đối trong mọi vòng quay Random!' },
+        { icon: '🎸', name: 'Cây Đàn Guitar Bắn Pháo Hoa', desc: 'Mỗi lần gảy đàn là bầu trời rực rỡ ánh sao!' },
+        { icon: '🎩', name: 'Chiếc Mũ Ảo Thuật Biến Ra Kẹo', desc: 'Thò tay vào là lấy được đúng loại kẹo em thích!' }
+      ];
+
+      // Trộn ngẫu nhiên danh sách phần thưởng cho từng học sinh ngay khi mở trang
+      const shuffledLoot = [...lootPool].sort(() => Math.random() - 0.5);
+      const earnedRewards = [null, null, null, null, null];
+
+      // ==================== 2. DỮ LIỆU 5 CỬA THỬ THÁCH (4 VỪA PHẢI + 1 KHÓ) ====================
+      const stages = [
+        {
+          id: 0,
+          icon: '🦍',
+          shortName: 'Cửa 1: Khỉ Đột',
+          badge: 'Cửa 1 • Mức độ: Vừa phải',
+          isBoss: false,
+          title: '🦍 Cửa 1: Chú Khỉ Đột Khổng Lồ Đòi Chuối',
+          story: 'Trên cây cầu gỗ đầu tiên, một chú Khỉ Đột khổng lồ đeo kính râm đang nằm chắn ngang đường và gãi bụng: <em>"Muốn qua cầu thì phải nộp cho ta ít nhất <strong>5 quả chuối</strong>! Ít hơn thì đừng hòng qua nhé!"</em>',
+          requirement: 'Viết chương trình dùng <code>Scanner</code> nhập vào số chuối em mang theo (<code>int soChuoi</code>). Nếu <code>soChuoi &gt;= 5</code> thì in ra lời chúc qua cầu thành công; ngược lại (<code>else</code>) in ra lời từ chối hài hước!',
+          starter: `import java.util.Scanner;
+
+public class Cua1KhiDot {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int soChuoi = sc.nextInt();
+        
+        // Viết câu lệnh if - else của em ở dưới đây:
+        
+    }
+}`,
+          tests: [
+            { inputs: ['7'] },
+            { inputs: ['3'] }
+          ]
+        },
+        {
+          id: 1,
+          icon: '👻',
+          shortName: 'Cửa 2: Ma Sợ Cười',
+          badge: 'Cửa 2 • Mức độ: Vừa phải',
+          isBoss: false,
+          title: '👻 Cửa 2: Cánh Cửa Của Con Ma Sợ Tiếng Cười',
+          story: 'Trước hang động bí mật có một chú Ma Bông rất nhát gan. Chú chỉ sợ duy nhất mật mã tiếng cười <strong>888</strong>. Nhập đúng <strong>888</strong> thì chú sẽ giật mình bay biến và mở cửa!',
+          requirement: 'Dùng <code>Scanner</code> nhập vào một số nguyên (<code>int matMa</code>). Nếu <code>matMa == 888</code> thì in ra thông báo cánh cửa đã mở; ngược lại (<code>else</code>) in ra thông báo sai mật mã!',
+          starter: `import java.util.Scanner;
+
+public class Cua2ConMa {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int matMa = sc.nextInt();
+        
+        // Viết câu lệnh if - else của em ở dưới đây:
+        
+    }
+}`,
+          tests: [
+            { inputs: ['888'] },
+            { inputs: ['123'] }
+          ]
+        },
+        {
+          id: 2,
+          icon: '🐢',
+          shortName: 'Cửa 3: Cụ Rùa',
+          badge: 'Cửa 3 • Mức độ: Vừa phải',
+          isBoss: false,
+          title: '🐢 Cửa 3: Cụ Rùa Khổng Lồ Đưa Đò Qua Sông',
+          story: 'Bên bờ sông Dung Nham Sô-cô-la, Cụ Rùa nói: <em>"Lưng ta chỉ chở được nhà thám hiểm có cân nặng <strong>nhỏ hơn 50 kg</strong> thôi. Nặng từ 50 kg trở lên là cả hai cùng chìm xuống hồ sô-cô-la đấy!"</em>',
+          requirement: 'Dùng <code>Scanner</code> nhập vào cân nặng (<code>int canNang</code>). Nếu <code>canNang &lt; 50</code> thì in ra thông báo được Cụ Rùa chở qua sông; ngược lại (<code>else</code>) in ra thông báo quá nặng không thể qua!',
+          starter: `import java.util.Scanner;
+
+public class Cua3CuRua {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int canNang = sc.nextInt();
+        
+        // Viết câu lệnh if - else của em ở dưới đây:
+        
+    }
+}`,
+          tests: [
+            { inputs: ['35'] },
+            { inputs: ['60'] }
+          ]
+        },
+        {
+          id: 3,
+          icon: '🧙‍♂️',
+          shortName: 'Cửa 4: Phù Thủy',
+          badge: 'Cửa 4 • Mức độ: Vừa phải',
+          isBoss: false,
+          title: '🧙‍♂️ Cửa 4: Thử Thách Số May Mắn Của Phù Thủy',
+          story: 'Phù Thủy Râu Dài giơ chiếc gậy phép thuật lên và đố: <em>"Trong vương quốc của ta, chỉ có số <strong>7</strong> hoặc số <strong>9</strong> mới là con số may mắn! Đưa đúng 1 trong 2 số đó ta sẽ chỉ đường tới hang Rồng!"</em>',
+          requirement: 'Dùng <code>Scanner</code> nhập vào một số nguyên (<code>int so</code>). Dùng phép HOẶC (<code>||</code>): nếu <code>so == 7 || so == 9</code> thì in ra lời khen trúng số may mắn; ngược lại (<code>else</code>) in ra chưa may mắn!',
+          requireKeyword: '||',
+          starter: `import java.util.Scanner;
+
+public class Cua4PhuThuy {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int so = sc.nextInt();
+        
+        // Gợi ý: dùng điều kiện (so == 7 || so == 9)
+        
+    }
+}`,
+          tests: [
+            { inputs: ['9'] },
+            { inputs: ['4'] }
+          ]
+        },
+        {
+          id: 4,
+          icon: '🐉',
+          shortName: 'Cửa 5: TRÙM CUỐI',
+          badge: '🔥 CỬA 5 (TRÙM CUỐI) • Mức độ: Thử thách nâng cao',
+          isBoss: true,
+          title: '🐉 Cửa 5 (TRÙM CUỐI): Đại Chiến Rồng Lửa Bảo Vệ Kho Báu!',
+          story: 'Rồng Lửa khổng lồ đang canh giữ Rương Kho Báu Kim Cương! Để đánh bại Rồng Lửa, em cần nhập <strong>2 chỉ số</strong>: <code>sucManh</code> (Sức mạnh kiếm) và <code>giap</code> (Độ bền khiên).<br>• Nếu <strong>cả hai cùng mạnh</strong> (<code>sucManh &gt;= 80 &amp;&amp; giap &gt;= 50</code>) -&gt; Chiến thắng hoàn hảo!<br>• Nếu <strong>chỉ có 1 trong 2 đạt chuẩn</strong> (<code>sucManh &gt;= 80 || giap &gt;= 50</code>) -&gt; Hòa nhau, Rồng Lửa bỏ chạy!<br>• Ngược lại (<code>else</code>) -&gt; Chưa đủ sức, phải luyện tập thêm!',
+          requirement: 'Dùng <code>Scanner</code> nhập lần lượt 2 số nguyên <code>sucManh</code> và <code>giap</code>. Sử dụng cấu trúc <code>if (...) - else if (...) - else</code> kết hợp <code>&amp;&amp;</code> và <code>||</code> để in ra đủ <strong>3 kết quả khác nhau</strong> cho 3 trường hợp trên!',
+          requireKeyword: '&&',
+          starter: `import java.util.Scanner;
+
+public class Cua5RongLua {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int sucManh = sc.nextInt();
+        int giap = sc.nextInt();
+        
+        // Viết cấu trúc if - else if - else của em ở dưới đây:
+        
+    }
+}`,
+          tests: [
+            { inputs: ['90', '60'] }, // Cả 2 đạt -> Thắng
+            { inputs: ['90', '20'] }, // Chỉ 1 đạt -> Hòa
+            { inputs: ['30', '20'] }  // Cả 2 trượt -> Thua
+          ]
+        }
+      ];
+
+      // ==================== 3. TRÌNH THÔNG DỊCH JAVA (HỖ TRỢ IF - ELSE IF - ELSE, &&, ||, SCANNER) ====================
+      function evalExpr(expr, vars) {
+        let e = expr.trim();
+        const varNames = Object.keys(vars).sort((a, b) => b.length - a.length);
+        for (const name of varNames) {
+          const val = typeof vars[name] === 'string' ? JSON.stringify(vars[name]) : vars[name];
+          e = e.replace(new RegExp('\\b' + name + '\\b', 'g'), val);
+        }
+        if (/[^0-9+\-*/%().<>=!&|\s"'a-zA-ZÀ-ỹ_:,!?]/.test(e)) {
+          throw new Error('Biểu thức chứa ký tự không hợp lệ: ' + expr);
+        }
+        return Function('"use strict"; return (' + e + ');')();
+      }
+
+      function executeJavaProgram(code, presetInputs) {
+        const errors = [];
+        const outputs = [];
+        const vars = {};
+        let inputQueue = presetInputs ? [...presetInputs] : null;
+
+        const cleanLines = code.split('\n').map((l) => l.replace(/\/\/.*$/, '').trim());
+        const fullText = cleanLines.join('\n');
+
+        if (!fullText.includes('public static void main')) {
+          return { errors: ['Thiếu khung chương trình chính: public static void main(String[] args)'], outputs: [] };
+        }
+        if (!fullText.includes('if')) {
+          return { errors: ['Em chưa viết câu lệnh điều kiện if (...) nào cả!'], outputs: [] };
+        }
+
+        let braces = 0;
+        for (const ch of fullText) {
+          if (ch === '{') braces++;
+          if (ch === '}') braces--;
+        }
+        if (braces !== 0) {
+          return { errors: ['Số dấu ngoặc nhọn mở { và đóng } chưa khớp nhau!'], outputs: [] };
+        }
+
+        const mainStart = fullText.indexOf('public static void main');
+        const bodyOpen = fullText.indexOf('{', mainStart);
+        const bodyClose = fullText.lastIndexOf('}');
+        const innerBody = fullText.slice(bodyOpen + 1, bodyClose).trim();
+        const statementsRaw = innerBody.replace(/\}\s*$/, '').trim();
+
+        let scannerVar = null;
+
+        function extractParen(str, openIdx) {
+          let depth = 0;
+          for (let k = openIdx; k < str.length; k++) {
+            if (str[k] === '(') depth++;
+            if (str[k] === ')') {
+              depth--;
+              if (depth === 0) return k;
+            }
+          }
+          return -1;
+        }
+
+        function extractBrace(str, openIdx) {
+          let depth = 0;
+          for (let k = openIdx; k < str.length; k++) {
+            if (str[k] === '{') depth++;
+            if (str[k] === '}') {
+              depth--;
+              if (depth === 0) return k;
+            }
+          }
+          return -1;
+        }
+
+        function runBlock(blockText) {
+          let i = 0;
+          while (i < blockText.length) {
+            while (i < blockText.length && /\s/.test(blockText[i])) i++;
+            if (i >= blockText.length) break;
+
+            if (blockText.slice(i).startsWith('if') && /[\s(]/.test(blockText[i + 2] || '')) {
+              const branches = [];
+              let cursor = i;
+              let hasElse = false;
+              let elseBody = null;
+
+              while (cursor < blockText.length) {
+                while (cursor < blockText.length && /\s/.test(blockText[cursor])) cursor++;
+                if (branches.length === 0) {
+                  const cOpen = blockText.indexOf('(', cursor);
+                  if (cOpen === -1) throw new Error('Thiếu dấu ngoặc tròn ( ) sau if');
+                  const cClose = extractParen(blockText, cOpen);
+                  if (cClose === -1) throw new Error('Chưa đóng ngoặc tròn ) của if');
+                  const bOpen = blockText.indexOf('{', cClose);
+                  if (bOpen === -1) throw new Error('Thiếu dấu mở ngoặc nhọn { sau if');
+                  const bClose = extractBrace(blockText, bOpen);
+                  if (bClose === -1) throw new Error('Thiếu dấu đóng ngoặc nhọn } của if');
+                  branches.push({ cond: blockText.slice(cOpen + 1, cClose), body: blockText.slice(bOpen + 1, bClose) });
+                  cursor = bClose + 1;
+                } else if (blockText.slice(cursor).startsWith('else')) {
+                  cursor += 4;
+                  while (cursor < blockText.length && /\s/.test(blockText[cursor])) cursor++;
+                  if (blockText.slice(cursor).startsWith('if') && /[\s(]/.test(blockText[cursor + 2] || '')) {
+                    const cOpen = blockText.indexOf('(', cursor);
+                    if (cOpen === -1) throw new Error('Thiếu dấu ngoặc tròn ( ) sau else if');
+                    const cClose = extractParen(blockText, cOpen);
+                    if (cClose === -1) throw new Error('Chưa đóng ngoặc tròn ) của else if');
+                    const bOpen = blockText.indexOf('{', cClose);
+                    if (bOpen === -1) throw new Error('Thiếu dấu mở ngoặc nhọn { sau else if');
+                    const bClose = extractBrace(blockText, bOpen);
+                    if (bClose === -1) throw new Error('Thiếu dấu đóng ngoặc nhọn } của else if');
+                    branches.push({ cond: blockText.slice(cOpen + 1, cClose), body: blockText.slice(bOpen + 1, bClose) });
+                    cursor = bClose + 1;
+                  } else {
+                    const bOpen = blockText.indexOf('{', cursor);
+                    if (bOpen === -1) throw new Error('Thiếu dấu mở ngoặc nhọn { sau else');
+                    const bClose = extractBrace(blockText, bOpen);
+                    if (bClose === -1) throw new Error('Thiếu dấu đóng ngoặc nhọn } của else');
+                    hasElse = true;
+                    elseBody = blockText.slice(bOpen + 1, bClose);
+                    cursor = bClose + 1;
+                    break;
+                  }
+                } else {
+                  break;
+                }
+              }
+
+              let executed = false;
+              for (const br of branches) {
+                if (Boolean(evalExpr(br.cond, vars))) {
+                  runBlock(br.body);
+                  executed = true;
+                  break;
+                }
+              }
+              if (!executed && hasElse && elseBody !== null) {
+                runBlock(elseBody);
+              }
+              i = cursor;
+              continue;
+            }
+
+            const semiIdx = blockText.indexOf(';', i);
+            if (semiIdx === -1) {
+              throw new Error('Thiếu dấu chấm phẩy (;) ở câu lệnh: ' + blockText.slice(i, i + 40));
+            }
+            const stmt = blockText.slice(i, semiIdx).trim();
+            i = semiIdx + 1;
+            if (!stmt) continue;
+
+            const scMatch = stmt.match(/^Scanner\s+([a-zA-Z_]\w*)\s*=\s*new\s+Scanner\s*\(\s*System\.in\s*\)$/);
+            if (scMatch) {
+              scannerVar = scMatch[1];
+              continue;
+            }
+
+            if (/^system\.out\.print/i.test(stmt) && !stmt.startsWith('System.')) {
+              throw new Error('Chữ "System" phải viết hoa chữ S đầu tiên nhé!');
+            }
+            const printMatch = stmt.match(/^System\.out\.(println|print)\s*\((.*)\)$/);
+            if (printMatch) {
+              const mode = printMatch[1];
+              const arg = printMatch[2].trim();
+              const val = arg === '' ? '' : String(evalExpr(arg, vars));
+              if (mode === 'println') outputs.push(val);
+              else {
+                if (outputs.length === 0) outputs.push(val);
+                else outputs[outputs.length - 1] += val;
+              }
+              continue;
+            }
+
+            const declMatch = stmt.match(/^(int|double)\s+([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+            if (declMatch) {
+              const type = declMatch[1];
+              const vName = declMatch[2];
+              const rhs = declMatch[3].trim();
+              if (scannerVar && (rhs === `${scannerVar}.nextInt()` || rhs === `${scannerVar}.nextDouble()`)) {
+                const rawVal = inputQueue && inputQueue.length > 0 ? inputQueue.shift() : '0';
+                const numVal = Number(rawVal);
+                vars[vName] = type === 'int' ? Math.trunc(numVal) : numVal;
+              } else {
+                vars[vName] = Number(evalExpr(rhs, vars));
+              }
+              continue;
+            }
+
+            throw new Error('Không hiểu câu lệnh: ' + stmt + ';');
+          }
+        }
+
+        try {
+          runBlock(statementsRaw);
+        } catch (err) {
+          errors.push(err.message);
+        }
+
+        return { errors, outputs };
+      }
+
+      // ==================== 4. QUẢN LÝ TRẠNG THÁI GAME ====================
+      let currentStageIdx = 0;
+      const clearedStages = new Set();
+      const savedCodes = stages.map((s) => s.starter);
+      let heroName = 'Nhà Thám Hiểm';
+
+      const mapTrack = document.getElementById('mapTrack');
+      const lootGrid = document.getElementById('lootGrid');
+      const codeEditor = document.getElementById('codeEditor');
+      const consoleBox = document.getElementById('consoleBox');
+      const stageFeedback = document.getElementById('stageFeedback');
+
+      document.getElementById('startAdventureBtn').addEventListener('click', () => {
+        const val = document.getElementById('heroNameInput').value.trim();
+        if (val) heroName = val;
+        document.getElementById('hudName').textContent = heroName;
+        document.getElementById('startModal').classList.remove('show');
+        playFanfare(false);
+      });
+
+      function renderMap() {
+        mapTrack.innerHTML = '';
+        stages.forEach((st, idx) => {
+          const node = document.createElement('div');
+          node.className = 'stage-node'
+            + (st.isBoss ? ' boss' : '')
+            + (idx === currentStageIdx ? ' active' : '')
+            + (clearedStages.has(idx) ? ' cleared' : '');
+          node.innerHTML = `
+            <span class="stage-icon">${clearedStages.has(idx) ? '✅' : st.icon}</span>
+            <span class="stage-label">${st.shortName}</span>
+          `;
+          node.addEventListener('click', () => {
+            savedCodes[currentStageIdx] = codeEditor.value;
+            selectStage(idx);
+          });
+          mapTrack.appendChild(node);
+        });
+
+        // Ô thứ 6: Rương Kho Báu Đích
+        const chestNode = document.createElement('div');
+        chestNode.className = 'stage-node treasure-chest';
+        const allDone = clearedStages.size === stages.length;
+        chestNode.innerHTML = `
+          <span class="stage-icon">${allDone ? '👑' : '🔒'}</span>
+          <span class="stage-label">${allDone ? 'KHO BÁU MỞ!' : 'Đảo Kho Báu'}</span>
+        `;
+        chestNode.addEventListener('click', () => {
+          if (allDone) showFinalVictory();
+          else {
+            stageFeedback.className = 'feedback-msg show fb-err';
+            stageFeedback.textContent = `🔒 Em cần vượt qua đủ cả 5 cửa (hiện tại ${clearedStages.size}/5) để mở Rương Kho Báu Đảo Java nhé!`;
+          }
+        });
+        mapTrack.appendChild(chestNode);
+      }
+
+      function renderBackpack() {
+        lootGrid.innerHTML = '';
+        for (let i = 0; i < 5; i++) {
+          const slot = document.createElement('div');
+          const reward = earnedRewards[i];
+          if (reward) {
+            slot.className = 'loot-slot unlocked';
+            slot.innerHTML = `
+              <div style="font-size:2.2rem;">${reward.icon}</div>
+              <div style="font-weight:800; font-size:0.88rem; color:#fde047; margin-top:4px;">${reward.name}</div>
+              <div style="font-size:0.75rem; color:#cbd5e1; margin-top:2px;">Cửa ${i + 1}</div>
+            `;
+          } else {
+            slot.className = 'loot-slot';
+            slot.innerHTML = `
+              <div style="font-size:1.8rem; opacity:0.5;">🎁</div>
+              <div style="font-size:0.82rem; color:#94a3b8; margin-top:4px;">Rương Cửa ${i + 1}<br/>(Chưa mở)</div>
+            `;
+          }
+          lootGrid.appendChild(slot);
+        }
+      }
+
+      function selectStage(idx) {
+        currentStageIdx = idx;
+        const st = stages[idx];
+        const badgeEl = document.getElementById('stageBadge');
+        badgeEl.className = 'gate-badge ' + (st.isBoss ? 'badge-boss' : 'badge-normal');
+        badgeEl.textContent = st.badge;
+
+        document.getElementById('stageTitle').textContent = st.title;
+        document.getElementById('stageStory').innerHTML = st.story;
+        document.getElementById('stageReq').innerHTML = '<strong>🎯 Nhiệm vụ:</strong> ' + st.requirement;
+
+        codeEditor.value = savedCodes[idx];
+        consoleBox.className = 'console-out';
+        consoleBox.textContent = 'Sẵn sàng! Hãy viết câu lệnh if - else rồi bấm "⚡ Tung Chiêu & Chấm Bài"...';
+        stageFeedback.className = 'feedback-msg';
+        renderMap();
+      }
+
+      document.getElementById('resetStageCodeBtn').addEventListener('click', () => {
+        codeEditor.value = stages[currentStageIdx].starter;
+        savedCodes[currentStageIdx] = codeEditor.value;
+        stageFeedback.className = 'feedback-msg';
+      });
+
+      function showFinalVictory() {
+        document.getElementById('vicHeroName').textContent = heroName.toUpperCase();
+        const summaryHtml = earnedRewards.map((r, idx) =>
+          `<div style="margin-bottom:6px;">• <strong>Cửa ${idx + 1}:</strong> ${r.icon} <strong>${r.name}</strong> — <em>${r.desc}</em></div>`
+        ).join('');
+        document.getElementById('finalLootSummary').innerHTML =
+          '<div style="font-weight:800; color:#b45309; margin-bottom:8px;">🎒 Bộ sưu tập 5 bảo vật ngẫu nhiên của riêng em:</div>' + summaryHtml;
+        document.getElementById('victoryModal').classList.add('show');
+        playFanfare(true);
+        shootConfetti(70);
+      }
+
+      document.getElementById('closeVictoryBtn').addEventListener('click', () => {
+        document.getElementById('victoryModal').classList.remove('show');
+      });
+
+      document.getElementById('closeRewardBtn').addEventListener('click', () => {
+        document.getElementById('rewardModal').classList.remove('show');
+        if (clearedStages.size === stages.length) {
+          showFinalVictory();
+        } else if (currentStageIdx < stages.length - 1) {
+          selectStage(currentStageIdx + 1);
+        }
+      });
+
+      // ==================== 5. CHẤM BÀI & MỞ RƯƠNG PHẦN THƯỞNG ====================
+      document.getElementById('runChallengeBtn').addEventListener('click', () => {
+        const code = codeEditor.value;
+        savedCodes[currentStageIdx] = code;
+        const st = stages[currentStageIdx];
+
+        if (!code.includes('else')) {
+          stageFeedback.className = 'feedback-msg show fb-err';
+          stageFeedback.textContent = '⚠️ Em nhớ dùng đủ cả nhánh if (...) và nhánh else {...} nhé!';
+          return;
+        }
+        if (st.requireKeyword && !code.includes(st.requireKeyword)) {
+          stageFeedback.className = 'feedback-msg show fb-err';
+          stageFeedback.textContent = `⚠️ Cửa này yêu cầu sử dụng phép toán "${st.requireKeyword}" trong điều kiện if nhé!`;
+          return;
+        }
+
+        const logs = [];
+        const uniqueOutputs = new Set();
+
+        for (let t = 0; t < st.tests.length; t++) {
+          const tc = st.tests[t];
+          const res = executeJavaProgram(code, tc.inputs);
+          if (res.errors.length > 0) {
+            consoleBox.className = 'console-out console-err';
+            consoleBox.textContent = '🐞 ÔI KHÔNG! CÓ BỌ TRONG CODE:\n' + res.errors.join('\n');
+            stageFeedback.className = 'feedback-msg show fb-err';
+            stageFeedback.textContent = 'Em hãy sửa lỗi được báo ở màn hình đen rồi tung chiêu lại nhé!';
+            return;
+          }
+          const out = res.outputs.join(' | ').trim();
+          uniqueOutputs.add(out);
+          logs.push(`• Thử thách ${t + 1} (Nhập: ${tc.inputs.join(', ')}): ${out}`);
+        }
+
+        consoleBox.className = 'console-out';
+        consoleBox.textContent = logs.join('\n');
+
+        if (uniqueOutputs.size === st.tests.length && ![...uniqueOutputs].some((x) => x.length < 3)) {
+          const isFirstTimeClear = !clearedStages.has(currentStageIdx);
+          if (isFirstTimeClear) {
+            clearedStages.add(currentStageIdx);
+            document.getElementById('hudCleared').textContent = clearedStages.size;
+            earnedRewards[currentStageIdx] = shuffledLoot[currentStageIdx];
+            renderBackpack();
+          }
+          renderMap();
+
+          stageFeedback.className = 'feedback-msg show fb-ok';
+          stageFeedback.textContent = `🎉 TUYỆT VỜI! Em đã vượt qua ${st.shortName}!`;
+
+          if (isFirstTimeClear) {
+            const reward = earnedRewards[currentStageIdx];
+            document.getElementById('rewardTitle').textContent = `VƯỢT QUA ${st.shortName.toUpperCase()}!`;
+            document.getElementById('rewardIcon').textContent = reward.icon;
+            document.getElementById('rewardName').textContent = reward.name;
+            document.getElementById('rewardDesc').textContent = reward.desc;
+            document.getElementById('rewardModal').classList.add('show');
+            playFanfare(false);
+            shootConfetti(45);
+          } else {
+            playFanfare(false);
+            shootConfetti(25);
+          }
+        } else {
+          stageFeedback.className = 'feedback-msg show fb-err';
+          stageFeedback.textContent = '🤔 Các trường hợp thử nghiệm đang cho kết quả giống nhau hoặc chưa in ra câu thông báo. Em kiểm tra lại điều kiện if nhé!';
+        }
+      });
+
+      // Khởi tạo giao diện ban đầu
+      renderBackpack();
+      selectStage(0);
+    })();
+  </script>
+</body>
+</html>
+```[cite: 3]

@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đấu Trường Song Kiếm: Python vs Java — Thử Thách 3 Cửa Ải</title>
+  <style>
+    :root {
+      --bg-dark: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+      --py-blue: #3b82f6;
+      --py-yellow: #facc15;
+      --java-orange: #f97316;
+      --java-red: #ef4444;
+      --emerald: #10b981;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 18px;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+
+    /* HEADER */
+    .header {
+      background: linear-gradient(120deg, #2563eb 0%, #7c3aed 50%, #ea580c 100%);
+      color: white;
+      border-radius: 22px;
+      padding: 18px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .header h1 {
+      font-size: 1.65rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header p {
+      font-size: 0.96rem;
+      opacity: 0.95;
+      margin-top: 3px;
+    }
+
+    .hud-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(15, 23, 42, 0.4);
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-weight: 800;
+    }
+
+    .btn-sound {
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      color: white;
+      padding: 5px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 3 PROBLEM TABS */
+    .problem-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .problem-nav { grid-template-columns: 1fr; }
+    }
+
+    .prob-tab {
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      color: #e2e8f0;
+      border-radius: 16px;
+      padding: 14px 16px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 1rem;
+      transition: all 0.2s;
+    }
+
+    .prob-tab:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .prob-tab.active {
+      background: white;
+      color: #0f172a;
+      border-color: #38bdf8;
+      box-shadow: 0 10px 25px rgba(56, 189, 248, 0.3);
+    }
+
+    .prob-tab.conquered {
+      border-color: #10b981;
+      background: linear-gradient(120deg, #dcfce7, #d1fae5);
+      color: #065f46;
+    }
+
+    .mini-badges {
+      display: flex;
+      gap: 6px;
+      font-size: 0.8rem;
+    }
+
+    .lang-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .lang-pill.ok {
+      background: #10b981;
+      color: white;
+    }
+
+    /* PROBLEM STATEMENT & COMPARISON CARD */
+    .problem-card {
+      background: white;
+      border-radius: 20px;
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      border-top: 6px solid #7c3aed;
+    }
+
+    .prob-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .prob-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #1e1b4b;
+    }
+
+    .status-banner {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+
+    .st-pending { background: #fef3c7; color: #b45309; }
+    .st-done { background: #dcfce7; color: #15803d; }
+
+    .prob-desc {
+      font-size: 1.02rem;
+      color: #334155;
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+
+    .compare-tip {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 760px) {
+      .compare-tip { grid-template-columns: 1fr; }
+    }
+
+    .tip-py { border-left: 4px solid var(--py-blue); padding-left: 10px; }
+    .tip-java { border-left: 4px solid var(--java-orange); padding-left: 10px; }
+
+    /* DUAL CODE WORKSPACE */
+    .dual-arena {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 980px) {
+      .dual-arena { grid-template-columns: 1fr; }
+    }
+
+    .pane {
+      background: #0f172a;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 3px solid #334155;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pane.py-pane { border-color: #3b82f6; }
+    .pane.java-pane { border-color: #f97316; }
+    .pane.passed { border-color: #10b981; box-shadow: 0 0 25px rgba(16, 185, 129, 0.3); }
+
+    .pane-top {
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-weight: 800;
+      color: white;
+    }
+
+    .py-top { background: linear-gradient(90deg, #1d4ed8, #2563eb); }
+    .java-top { background: linear-gradient(90deg, #c2410c, #ea580c); }
+
+    .pane-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s;
+    }
+
+    .btn:active { transform: scale(0.95); }
+    .btn-submit-py { background: #facc15; color: #0f172a; }
+    .btn-submit-java { background: #fde047; color: #0f172a; }
+    .btn-reset { background: rgba(255, 255, 255, 0.2); color: white; }
+
+    textarea.editor {
+      width: 100%;
+      min-height: 270px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: none;
+      padding: 16px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.98rem;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+    }
+
+    .judge-header {
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 8px 16px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid #334155;
+    }
+
+    .judge-console {
+      background: #020617;
+      color: #94a3b8;
+      font-family: 'Consolas', monospace;
+      padding: 14px 16px;
+      min-height: 145px;
+      white-space: pre-wrap;
+      font-size: 0.92rem;
+      line-height: 1.48;
+    }
+
+    .judge-console.ok {
+      color: #4ade80;
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .judge-console.err {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    /* MODALS */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal-box {
+      background: white;
+      border-radius: 26px;
+      max-width: 560px;
+      width: 100%;
+      padding: 30px;
+      text-align: center;
+      border: 4px solid #10b981;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.75); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .confetti {
+      position: fixed;
+      width: 11px;
+      height: 11px;
+      top: -12px;
+      z-index: 10000;
+      pointer-events: none;
+      animation: fall 2.7s linear forwards;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- MODAL CHINH PHỤC CẢ 2 NGÔN NGỮ CỦA 1 BÀI -->
+  <div id="stageClearModal" class="modal-overlay">
+    <div class="modal-box">
+      <div style="font-size:3.5rem;">⚔️🎉✨</div>
+      <h2 id="stageClearTitle" style="color:#059669; font-size:1.55rem; font-weight:900; margin-top:8px;">CHINH PHỤC THÀNH CÔNG!</h2>
+      <p id="stageClearMsg" style="color:#334155; margin:12px 0 20px 0; font-size:1.05rem;"></p>
+      <button type="button" id="nextStageBtn" class="btn" style="background:linear-gradient(120deg, #10b981, #059669); color:white; width:100%; justify-content:center; padding:13px; font-size:1.05rem;">
+        ➡️ Tiếp tục thử thách tiếp theo!
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL VÔ ĐỊCH TOÀN BỘ 3 BÀI -->
+  <div id="grandVictoryModal" class="modal-overlay">
+    <div class="modal-box" style="border-color:#f59e0b; background:linear-gradient(135deg, #fffbeb, #fef3c7);">
+      <div style="font-size:4rem;">👑🐍☕🏆</div>
+      <h2 style="color:#b45309; font-size:1.75rem; font-weight:900; margin-top:6px;">BẬC THẦY SONG NGỮ PYTHON &amp; JAVA!</h2>
+      <p style="color:#78350f; margin:12px 0 18px 0; font-size:1.06rem;">
+        Chúc mừng em đã hoàn thành xuất sắc <strong>cả 3 bài kiểm tra</strong> trên <strong>cả 2 màn hình Python và Java</strong>! Em đã làm chủ cú pháp nhập xuất, rẽ nhánh <code>if - else</code> và vòng lặp <code>for</code> của cả hai ngôn ngữ!
+      </p>
+      <button type="button" id="closeGrandBtn" class="btn" style="background:linear-gradient(120deg, #f59e0b, #d97706); color:white; width:100%; justify-content:center; padding:14px; font-size:1.08rem;">
+        🎉 Tuyệt vời! Xem lại bài làm
+      </button>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- HEADER -->
+    <div class="header">
+      <div>
+        <h1>⚔️ ĐẤU TRƯỜNG SONG KIẾM: PYTHON vs JAVA</h1>
+        <p>Ôn tập &amp; So sánh trực tiếp 2 ngôn ngữ • Hoàn thành <strong>cả Python và Java</strong> để chinh phục mỗi bài!</p>
+      </div>
+      <div class="hud-bar">
+        <span>🏆 Đã chinh phục: <span id="conqueredCount">0</span>/3 bài</span>
+        <button type="button" id="soundToggleBtn" class="btn-sound">🔊 Âm thanh: Bật</button>
+      </div>
+    </div>
+
+    <!-- 3 BÀI KIỂM TRA -->
+    <div class="problem-nav" id="problemNav"></div>
+
+    <!-- ĐỀ BÀI & GỢI Ý SO SÁNH -->
+    <div class="problem-card">
+      <div class="prob-header-row">
+        <div class="prob-title" id="probTitle"></div>
+        <span class="status-banner st-pending" id="probStatusBanner">⏳ Chưa chinh phục (Cần nộp đúng cả Python &amp; Java)</span>
+      </div>
+      <div class="prob-desc" id="probDesc"></div>
+      <div class="compare-tip">
+        <div class="tip-py" id="tipPython"></div>
+        <div class="tip-java" id="tipJava"></div>
+      </div>
+    </div>
+
+    <!-- 2 MÀN HÌNH VIẾT CODE & CHẤM BÀI SONG SONG -->
+    <div class="dual-arena">
+      <!-- MÀN HÌNH 1: PYTHON -->
+      <div class="pane py-pane" id="pyPane">
+        <div class="pane-top py-top">
+          <span>🐍 MÀN HÌNH 1: PYTHON <span id="pyBadgeStatus"></span></span>
+          <div class="pane-actions">
+            <button type="button" class="btn btn-reset" id="resetPyBtn">🔄 Đặt lại</button>
+            <button type="button" class="btn btn-submit-py" id="submitPyBtn">▶ Nộp &amp; Chấm Python</button>
+          </div>
+        </div>
+        <textarea id="pyEditor" class="editor" spellcheck="false"></textarea>
+        <div class="judge-header">
+          <span>🧪 Màn hình chấm code Python (Test Cases)</span>
+          <span id="pyJudgeTag">Chưa nộp</span>
+        </div>
+        <div id="pyConsole" class="judge-console">Viết code Python ở khung trên rồi bấm "▶ Nộp &amp; Chấm Python"...</div>
+      </div>
+
+      <!-- MÀN HÌNH 2: JAVA -->
+      <div class="pane java-pane" id="javaPane">
+        <div class="pane-top java-top">
+          <span>☕ MÀN HÌNH 2: JAVA <span id="javaBadgeStatus"></span></span>
+          <div class="pane-actions">
+            <button type="button" class="btn btn-reset" id="resetJavaBtn">🔄 Đặt lại</button>
+            <button type="button" class="btn btn-submit-java" id="submitJavaBtn">▶ Nộp &amp; Chấm Java</button>
+          </div>
+        </div>
+        <textarea id="javaEditor" class="editor" spellcheck="false"></textarea>
+        <div class="judge-header">
+          <span>🧪 Màn hình chấm code Java (Test Cases)</span>
+          <span id="javaJudgeTag">Chưa nộp</span>
+        </div>
+        <div id="javaConsole" class="judge-console">Viết code Java ở khung trên rồi bấm "▶ Nộp &amp; Chấm Java"...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // ==================== 0. ÂM THANH & PHÁO GIẤY ====================
+      let soundOn = true;
+      const soundBtn = document.getElementById('soundToggleBtn');
+      soundBtn.addEventListener('click', () => {
+        soundOn = !soundOn;
+        soundBtn.textContent = soundOn ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt';
+      });
+
+      function playSound(kind) {
+        if (!soundOn) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          if (kind === 'pass') {
+            [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(f, ctx.currentTime + i * 0.1);
+              gain.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.1);
+              gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.1 + 0.32);
+              osc.connect(gain); gain.connect(ctx.destination);
+              osc.start(ctx.currentTime + i * 0.1);
+              osc.stop(ctx.currentTime + i * 0.1 + 0.34);
+            });
+          } else {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(210, ctx.currentTime);
+            osc.frequency.linearRampToValueAtTime(150, ctx.currentTime + 0.2);
+            gain.gain.setValueAtTime(0.14, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(); osc.stop(ctx.currentTime + 0.23);
+          }
+        } catch (e) {}
+      }
+
+      function shootConfetti(count) {
+        const colors = ['#3b82f6', '#facc15', '#f97316', '#10b981', '#a855f7', '#ec4899'];
+        for (let i = 0; i < (count || 40); i++) {
+          const el = document.createElement('div');
+          el.className = 'confetti';
+          el.style.left = Math.random() * 100 + 'vw';
+          el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          el.style.animationDuration = (1.7 + Math.random() * 1.4) + 's';
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 3200);
+        }
+      }
+
+      // ==================== 1. DỮ LIỆU 3 BÀI KIỂM TRA SONG NGỮ ====================
+      const problems = [
+        {
+          id: 0,
+          shortName: 'Bài 1: Nhập & Tính tổng',
+          title: '🧮 Bài 1: Siêu Máy Tính Căng-tin (Nhập 2 số & Tính tổng)',
+          desc: 'Viết chương trình nhập vào 2 số nguyên <code>a</code> và <code>b</code> (giá tiền 2 món ăn vặt), sau đó tính và in ra màn hình <strong>tổng của hai số đó</strong> (chỉ cần in ra kết quả hoặc câu thông báo có chứa đúng con số tổng).',
+          tipPy: '<strong>🐍 Góc nhìn Python:</strong> Dùng <code>a = int(input())</code>, <code>b = int(input())</code> và <code>print(a + b)</code>. Ngắn gọn, không cần dấu chấm phẩy!',
+          tipJava: '<strong>☕ Góc nhìn Java:</strong> Dùng <code>Scanner sc = new Scanner(System.in);</code>, đọc <code>int a = sc.nextInt();</code> và in bằng <code>System.out.println(a + b);</code>.',
+          pyStarter: `# Nhập 2 số nguyên a, b và in ra tổng của chúng
+a = int(input())
+b = int(input())
+
+# Viết lệnh in tổng ở dưới đây:
+`,
+          javaStarter: `import java.util.Scanner;
+
+public class Bai1TinhTong {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int a = sc.nextInt();
+        int b = sc.nextInt();
+        
+        // Viết lệnh in tổng ở dưới đây:
+        
+    }
+}`,
+          tests: [
+            { inputs: ['15', '25'], expectContains: '40' },
+            { inputs: ['100', '55'], expectContains: '155' },
+            { inputs: ['7', '8'], expectContains: '15' }
+          ]
+        },
+        {
+          id: 1,
+          shortName: 'Bài 2: Rẽ nhánh if - else',
+          title: '🎢 Bài 2: Cổng Soát Vé Tàu Lượn (Điều kiện >= 130)',
+          desc: 'Viết chương trình nhập vào chiều cao <code>h</code> (cm, số nguyên). Nếu <code>h &gt;= 130</code> thì in ra chữ <code>"Duoc choi"</code>; ngược lại in ra chữ <code>"Chua du tuoi"</code> (hoặc <code>"Khong duoc choi"</code>).',
+          tipPy: '<strong>🐍 Góc nhìn Python:</strong> Dùng dấu hai chấm <code>:</code> và thụt lề 4 dấu cách:<br><code>if h &gt;= 130:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;print("Duoc choi")</code><br><code>else:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;print("Khong duoc choi")</code>',
+          tipJava: '<strong>☕ Góc nhìn Java:</strong> Điều kiện nằm trong ngoặc tròn <code>( )</code> và khối lệnh nằm trong ngoặc nhọn <code>{ }</code>:<br><code>if (h &gt;= 130) { System.out.println("Duoc choi"); } else { System.out.println("Khong duoc choi"); }</code>',
+          pyStarter: `h = int(input())
+
+# Viết cấu trúc if - else kiểm tra h >= 130:
+`,
+          javaStarter: `import java.util.Scanner;
+
+public class Bai2SoatVe {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int h = sc.nextInt();
+        
+        // Viết cấu trúc if - else kiểm tra h >= 130:
+        
+    }
+}`,
+          tests: [
+            { inputs: ['140'], expectContains: 'Duoc choi' },
+            { inputs: ['130'], expectContains: 'Duoc choi' },
+            { inputs: ['115'], expectContains: 'Khong duoc choi' }
+          ]
+        },
+        {
+          id: 2,
+          shortName: 'Bài 3: Vòng lặp for',
+          title: '🚀 Bài 3: Tính Tổng Các Số Từ 1 Đến N (Vòng lặp for)',
+          desc: 'Viết chương trình nhập vào một số nguyên dương <code>n</code>. Sử dụng vòng lặp <code>for</code> chạy từ <code>1</code> đến <code>n</code> để tính tổng <code>1 + 2 + ... + n</code> và in ra kết quả cuối cùng.',
+          tipPy: '<strong>🐍 Góc nhìn Python:</strong> Dùng <code>for i in range(1, n + 1):</code> (lưu ý <code>range</code> dừng trước số cuối nên phải viết <code>n + 1</code>).',
+          tipJava: '<strong>☕ Góc nhìn Java:</strong> Dùng <code>for (int i = 1; i &lt;= n; i++) { tong = tong + i; }</code> rồi in biến <code>tong</code> sau khi kết thúc vòng lặp.',
+          pyStarter: `n = int(input())
+tong = 0
+
+# Dùng vòng lặp for i in range(1, n + 1) để cộng dồn vào tong:
+`,
+          javaStarter: `import java.util.Scanner;
+
+public class Bai3VongLapFor {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        int tong = 0;
+        
+        // Dùng vòng lặp for (int i = 1; i <= n; i++) để cộng dồn vào tong:
+        
+    }
+}`,
+          tests: [
+            { inputs: ['5'], expectContains: '15' },
+            { inputs: ['10'], expectContains: '55' },
+            { inputs: ['4'], expectContains: '10' }
+          ]
+        }
+      ];
+
+      // ==================== 2. TRÌNH CHẤM CODE PYTHON MINI ====================
+      function evalPyExpr(expr, vars) {
+        let e = expr.trim();
+        const names = Object.keys(vars).sort((a, b) => b.length - a.length);
+        for (const name of names) {
+          const val = typeof vars[name] === 'string' ? JSON.stringify(vars[name]) : vars[name];
+          e = e.replace(new RegExp('\\b' + name + '\\b', 'g'), val);
+        }
+        e = e.replace(/\band\b/g, '&&').replace(/\bor\b/g, '||').replace(/\bnot\b/g, '!');
+        if (/[^0-9+\-*/%().<>=!&|\s"'a-zA-ZÀ-ỹ_:,!?]/.test(e)) {
+          throw new Error('Biểu thức Python không hợp lệ: ' + expr);
+        }
+        return Function('"use strict"; return (' + e + ');')();
+      }
+
+      function executePython(code, presetInputs) {
+        const errors = [];
+        const outputs = [];
+        const vars = {};
+        const inputQueue = [...presetInputs];
+
+        const rawLines = code.split('\n');
+        const lines = [];
+        rawLines.forEach((raw, idx) => {
+          const noComment = raw.replace(/#.*$/, '');
+          if (noComment.trim() === '') return;
+          const indent = noComment.match(/^(\s*)/)[1].replace(/\t/g, '    ').length;
+          lines.push({ lineNum: idx + 1, indent, text: noComment.trim() });
+        });
+
+        function runPyBlock(startIdx, expectedIndent) {
+          let i = startIdx;
+          while (i < lines.length) {
+            const cur = lines[i];
+            if (cur.indent < expectedIndent) break;
+            if (cur.indent > expectedIndent) {
+              throw new Error(`Dòng ${cur.lineNum}: Lỗi thụt lề (IndentationError) không thẳng hàng!`);
+            }
+
+            // Câu lệnh if ... :
+            if (cur.text.startsWith('if ') || cur.text.startsWith('if(')) {
+              if (!cur.text.endsWith(':')) {
+                throw new Error(`Dòng ${cur.lineNum}: Thiếu dấu hai chấm (:) ở cuối dòng lệnh if!`);
+              }
+              const condStr = cur.text.slice(2, -1).trim();
+              const condVal = Boolean(evalPyExpr(condStr, vars));
+
+              // Tìm thân khối if
+              let nextIdx = i + 1;
+              if (nextIdx >= lines.length || lines[nextIdx].indent <= expectedIndent) {
+                throw new Error(`Dòng ${cur.lineNum}: Sau lệnh if phải có ít nhất 1 dòng lệnh thụt vào trong!`);
+              }
+              const bodyIndent = lines[nextIdx].indent;
+              let afterIfIdx = nextIdx;
+              while (afterIfIdx < lines.length && lines[afterIfIdx].indent >= bodyIndent) {
+                afterIfIdx++;
+              }
+
+              // Kiểm tra nhánh else:
+              let hasElse = false;
+              let afterElseIdx = afterIfIdx;
+              if (afterIfIdx < lines.length && lines[afterIfIdx].indent === expectedIndent && lines[afterIfIdx].text.startsWith('else')) {
+                if (lines[afterIfIdx].text !== 'else:') {
+                  throw new Error(`Dòng ${lines[afterIfIdx].lineNum}: Phải viết chính xác là "else:" (có dấu hai chấm)!`);
+                }
+                hasElse = true;
+                const elseBodyStart = afterIfIdx + 1;
+                if (elseBodyStart >= lines.length || lines[elseBodyStart].indent <= expectedIndent) {
+                  throw new Error(`Dòng ${lines[afterIfIdx].lineNum}: Sau "else:" phải có lệnh thụt lề bên trong!`);
+                }
+                const elseBodyIndent = lines[elseBodyStart].indent;
+                afterElseIdx = elseBodyStart;
+                while (afterElseIdx < lines.length && lines[afterElseIdx].indent >= elseBodyIndent) {
+                  afterElseIdx++;
+                }
+                if (condVal) {
+                  runPyBlock(nextIdx, bodyIndent);
+                } else {
+                  runPyBlock(elseBodyStart, elseBodyIndent);
+                }
+                i = afterElseIdx;
+              } else {
+                if (condVal) {
+                  runPyBlock(nextIdx, bodyIndent);
+                }
+                i = afterIfIdx;
+              }
+              continue;
+            }
+
+            // Vòng lặp for i in range(...):
+            if (cur.text.startsWith('for ')) {
+              if (!cur.text.endsWith(':')) {
+                throw new Error(`Dòng ${cur.lineNum}: Thiếu dấu hai chấm (:) ở cuối vòng lặp for!`);
+              }
+              const m = cur.text.match(/^for\s+([a-zA-Z_]\w*)\s+in\s+range\s*\((.+)\)\s*:$/);
+              if (!m) {
+                throw new Error(`Dòng ${cur.lineNum}: Cú pháp vòng lặp chuẩn là: for i in range(1, n + 1):`);
+              }
+              const loopVar = m[1];
+              const rangeArgs = m[2].split(',').map((s) => Number(evalPyExpr(s, vars)));
+              let startVal = 0, endVal = 0, stepVal = 1;
+              if (rangeArgs.length === 1) { endVal = rangeArgs[0]; }
+              else if (rangeArgs.length === 2) { startVal = rangeArgs[0]; endVal = rangeArgs[1]; }
+              else if (rangeArgs.length === 3) { startVal = rangeArgs[0]; endVal = rangeArgs[1]; stepVal = rangeArgs[2]; }
+              else throw new Error(`Dòng ${cur.lineNum}: Hàm range() chỉ nhận 1 đến 3 tham số!`);
+
+              const bodyStart = i + 1;
+              if (bodyStart >= lines.length || lines[bodyStart].indent <= expectedIndent) {
+                throw new Error(`Dòng ${cur.lineNum}: Bên trong vòng lặp for phải có lệnh thụt lề!`);
+              }
+              const bodyIndent = lines[bodyStart].indent;
+              let afterForIdx = bodyStart;
+              while (afterForIdx < lines.length && lines[afterForIdx].indent >= bodyIndent) {
+                afterForIdx++;
+              }
+
+              let guard = 0;
+              for (let val = startVal; stepVal > 0 ? val < endVal : val > endVal; val += stepVal) {
+                guard++;
+                if (guard > 500) throw new Error('Vòng lặp chạy quá 500 lần!');
+                vars[loopVar] = val;
+                runPyBlock(bodyStart, bodyIndent);
+              }
+              i = afterForIdx;
+              continue;
+            }
+
+            // Lệnh print(...)
+            const printMatch = cur.text.match(/^print\s*\((.*)\)$/);
+            if (printMatch) {
+              const arg = printMatch[1].trim();
+              if (arg === '') {
+                outputs.push('');
+              } else {
+                // Hỗ trợ print("Tong:", tong) hoặc print(a + b)
+                const parts = arg.split(',').map((p) => String(evalPyExpr(p, vars)));
+                outputs.push(parts.join(' '));
+              }
+              i++;
+              continue;
+            }
+
+            // Phép gán biến: a = int(input()), tong += i, tong = tong + i
+            const augMatch = cur.text.match(/^([a-zA-Z_]\w*)\s*(\+=|-=)\s*(.+)$/);
+            if (augMatch) {
+              const vName = augMatch[1];
+              const rhs = Number(evalPyExpr(augMatch[3], vars));
+              vars[vName] = augMatch[2] === '+=' ? (vars[vName] || 0) + rhs : (vars[vName] || 0) - rhs;
+              i++;
+              continue;
+            }
+
+            const assignMatch = cur.text.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+            if (assignMatch) {
+              const vName = assignMatch[1];
+              const rhs = assignMatch[2].trim();
+              if (/^int\s*\(\s*input\s*\(.*\)\s*\)$/.test(rhs)) {
+                const rawIn = inputQueue.length > 0 ? inputQueue.shift() : '0';
+                vars[vName] = Math.trunc(Number(rawIn));
+              } else if (/^float\s*\(\s*input\s*\(.*\)\s*\)$/.test(rhs)) {
+                const rawIn = inputQueue.length > 0 ? inputQueue.shift() : '0';
+                vars[vName] = Number(rawIn);
+              } else if (/^input\s*\(.*\)$/.test(rhs)) {
+                vars[vName] = inputQueue.length > 0 ? String(inputQueue.shift()) : '';
+              } else {
+                vars[vName] = evalPyExpr(rhs, vars);
+              }
+              i++;
+              continue;
+            }
+
+            throw new Error(`Dòng ${cur.lineNum}: Không hiểu câu lệnh Python "${cur.text}"`);
+          }
+        }
+
+        try {
+          if (lines.length === 0) throw new Error('Em chưa viết dòng code Python nào!');
+          runPyBlock(0, lines[0].indent);
+        } catch (err) {
+          errors.push(err.message);
+        }
+
+        return { errors, outputs };
+      }
+
+      // ==================== 3. TRÌNH CHẤM CODE JAVA MINI ====================
+      function evalJavaExpr(expr, vars) {
+        let e = expr.trim();
+        const names = Object.keys(vars).sort((a, b) => b.length - a.length);
+        for (const name of names) {
+          const val = typeof vars[name] === 'string' ? JSON.stringify(vars[name]) : vars[name];
+          e = e.replace(new RegExp('\\b' + name + '\\b', 'g'), val);
+        }
+        if (/[^0-9+\-*/%().<>=!&|\s"'a-zA-ZÀ-ỹ_:,!?]/.test(e)) {
+          throw new Error('Biểu thức Java không hợp lệ: ' + expr);
+        }
+        return Function('"use strict"; return (' + e + ');')();
+      }
+
+      function executeJava(code, presetInputs) {
+        const errors = [];
+        const outputs = [];
+        const vars = {};
+        const inputQueue = [...presetInputs];
+
+        const cleanLines = code.split('\n').map((l) => l.replace(/\/\/.*$/, '').trim());
+        const fullText = cleanLines.join('\n');
+
+        if (!fullText.includes('public static void main')) {
+          return { errors: ['Thiếu khung chương trình chính: public static void main(String[] args)'], outputs: [] };
+        }
+
+        let braces = 0;
+        for (const ch of fullText) {
+          if (ch === '{') braces++;
+          if (ch === '}') braces--;
+        }
+        if (braces !== 0) {
+          return { errors: ['Số dấu ngoặc nhọn mở { và đóng } chưa khớp nhau!'], outputs: [] };
+        }
+
+        const mainStart = fullText.indexOf('public static void main');
+        const bodyOpen = fullText.indexOf('{', mainStart);
+        const bodyClose = fullText.lastIndexOf('}');
+        const innerBody = fullText.slice(bodyOpen + 1, bodyClose).trim();
+        const statementsRaw = innerBody.replace(/\}\s*$/, '').trim();
+
+        let scannerVar = null;
+
+        function extractParen(str, openIdx) {
+          let depth = 0;
+          for (let k = openIdx; k < str.length; k++) {
+            if (str[k] === '(') depth++;
+            if (str[k] === ')') {
+              depth--;
+              if (depth === 0) return k;
+            }
+          }
+          return -1;
+        }
+
+        function extractBrace(str, openIdx) {
+          let depth = 0;
+          for (let k = openIdx; k < str.length; k++) {
+            if (str[k] === '{') depth++;
+            if (str[k] === '}') {
+              depth--;
+              if (depth === 0) return k;
+            }
+          }
+          return -1;
+        }
+
+        function applyUpdate(upd) {
+          const u = upd.trim();
+          let m = u.match(/^([a-zA-Z_]\w*)\s*\+\+$/);
+          if (m) { vars[m[1]]++; return; }
+          m = u.match(/^([a-zA-Z_]\w*)\s*--$/);
+          if (m) { vars[m[1]]--; return; }
+          m = u.match(/^([a-zA-Z_]\w*)\s*\+=\s*(.+)$/);
+          if (m) { vars[m[1]] += Number(evalJavaExpr(m[2], vars)); return; }
+          m = u.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+          if (m) { vars[m[1]] = Number(evalJavaExpr(m[2], vars)); return; }
+          throw new Error('Bước nhảy vòng lặp for chưa hợp lệ: ' + u);
+        }
+
+        function runJavaBlock(blockText) {
+          let i = 0;
+          while (i < blockText.length) {
+            while (i < blockText.length && /\s/.test(blockText[i])) i++;
+            if (i >= blockText.length) break;
+
+            // Vòng lặp for (...) { ... }
+            if (blockText.slice(i).startsWith('for') && /[\s(]/.test(blockText[i + 3] || '')) {
+              const pOpen = blockText.indexOf('(', i);
+              if (pOpen === -1) throw new Error('Thiếu dấu ngoặc tròn ( ) sau for');
+              const pClose = extractParen(blockText, pOpen);
+              if (pClose === -1) throw new Error('Chưa đóng ngoặc tròn ) của for');
+              const parts = blockText.slice(pOpen + 1, pClose).split(';');
+              if (parts.length !== 3) throw new Error('Bên trong for (...) phải có 3 phần ngăn cách bởi dấu ;');
+              const bOpen = blockText.indexOf('{', pClose);
+              if (bOpen === -1) throw new Error('Thiếu dấu mở ngoặc nhọn { của for');
+              const bClose = extractBrace(blockText, bOpen);
+              if (bClose === -1) throw new Error('Thiếu dấu đóng ngoặc nhọn } của for');
+              const loopBody = blockText.slice(bOpen + 1, bClose);
+
+              const initM = parts[0].trim().match(/^(?:int\s+)?([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+              if (!initM) throw new Error('Phần khởi tạo vòng lặp for chưa đúng: ' + parts[0]);
+              vars[initM[1]] = Number(evalJavaExpr(initM[2], vars));
+
+              let guard = 0;
+              while (Boolean(evalJavaExpr(parts[1].trim(), vars))) {
+                guard++;
+                if (guard > 500) throw new Error('Vòng lặp chạy quá 500 lần!');
+                runJavaBlock(loopBody);
+                applyUpdate(parts[2]);
+              }
+              i = bClose + 1;
+              continue;
+            }
+
+            // Cấu trúc if - else
+            if (blockText.slice(i).startsWith('if') && /[\s(]/.test(blockText[i + 2] || '')) {
+              const cOpen = blockText.indexOf('(', i);
+              if (cOpen === -1) throw new Error('Thiếu dấu ngoặc tròn ( ) sau if');
+              const cClose = extractParen(blockText, cOpen);
+              if (cClose === -1) throw new Error('Chưa đóng ngoặc tròn ) của if');
+              const bOpen = blockText.indexOf('{', cClose);
+              if (bOpen === -1) throw new Error('Thiếu dấu mở ngoặc nhọn { sau if');
+              const bClose = extractBrace(blockText, bOpen);
+              if (bClose === -1) throw new Error('Thiếu dấu đóng ngoặc nhọn } của if');
+              const condStr = blockText.slice(cOpen + 1, cClose);
+              const ifBody = blockText.slice(bOpen + 1, bClose);
+
+              let nextIdx = bClose + 1;
+              while (nextIdx < blockText.length && /\s/.test(blockText[nextIdx])) nextIdx++;
+              let elseBody = null;
+              if (blockText.slice(nextIdx).startsWith('else') && /[\s{]/.test(blockText[nextIdx + 4] || '')) {
+                const eOpen = blockText.indexOf('{', nextIdx);
+                if (eOpen === -1) throw new Error('Thiếu dấu mở ngoặc nhọn { sau else');
+                const eClose = extractBrace(blockText, eOpen);
+                if (eClose === -1) throw new Error('Thiếu dấu đóng ngoặc nhọn } của else');
+                elseBody = blockText.slice(eOpen + 1, eClose);
+                nextIdx = eClose + 1;
+              }
+
+              if (Boolean(evalJavaExpr(condStr, vars))) {
+                runJavaBlock(ifBody);
+              } else if (elseBody !== null) {
+                runJavaBlock(elseBody);
+              }
+              i = nextIdx;
+              continue;
+            }
+
+            const semiIdx = blockText.indexOf(';', i);
+            if (semiIdx === -1) {
+              throw new Error('Thiếu dấu chấm phẩy (;) ở câu lệnh: ' + blockText.slice(i, i + 40));
+            }
+            const stmt = blockText.slice(i, semiIdx).trim();
+            i = semiIdx + 1;
+            if (!stmt) continue;
+
+            const scMatch = stmt.match(/^Scanner\s+([a-zA-Z_]\w*)\s*=\s*new\s+Scanner\s*\(\s*System\.in\s*\)$/);
+            if (scMatch) {
+              scannerVar = scMatch[1];
+              continue;
+            }
+
+            if (/^system\.out\.print/i.test(stmt) && !stmt.startsWith('System.')) {
+              throw new Error('Chữ "System" phải viết hoa chữ S đầu tiên nhé!');
+            }
+            const printMatch = stmt.match(/^System\.out\.(println|print)\s*\((.*)\)$/);
+            if (printMatch) {
+              const mode = printMatch[1];
+              const arg = printMatch[2].trim();
+              const val = arg === '' ? '' : String(evalJavaExpr(arg, vars));
+              if (mode === 'println') outputs.push(val);
+              else {
+                if (outputs.length === 0) outputs.push(val);
+                else outputs[outputs.length - 1] += val;
+              }
+              continue;
+            }
+
+            const declMatch = stmt.match(/^(int|double)\s+([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+            if (declMatch) {
+              const type = declMatch[1];
+              const vName = declMatch[2];
+              const rhs = declMatch[3].trim();
+              if (scannerVar && (rhs === `${scannerVar}.nextInt()` || rhs === `${scannerVar}.nextDouble()`)) {
+                const rawIn = inputQueue.length > 0 ? inputQueue.shift() : '0';
+                vars[vName] = type === 'int' ? Math.trunc(Number(rawIn)) : Number(rawIn);
+              } else {
+                vars[vName] = Number(evalJavaExpr(rhs, vars));
+              }
+              continue;
+            }
+
+            const assignMatch = stmt.match(/^([a-zA-Z_]\w*)\s*(\+=|-=|=)\s*(.+)$/);
+            if (assignMatch && Object.prototype.hasOwnProperty.call(vars, assignMatch[1])) {
+              const vName = assignMatch[1];
+              const op = assignMatch[2];
+              const rhsVal = Number(evalJavaExpr(assignMatch[3], vars));
+              if (op === '=') vars[vName] = rhsVal;
+              else if (op === '+=') vars[vName] += rhsVal;
+              else if (op === '-=') vars[vName] -= rhsVal;
+              continue;
+            }
+
+            throw new Error('Không hiểu câu lệnh Java: ' + stmt + ';');
+          }
+        }
+
+        try {
+          runJavaBlock(statementsRaw);
+        } catch (err) {
+          errors.push(err.message);
+        }
+
+        return { errors, outputs };
+      }
+
+      // ==================== 4. QUẢN LÝ TRẠNG THÁI 3 BÀI & SONG NGỮ ====================
+      let currentProbIdx = 0;
+      const status = [
+        { py: false, java: false },
+        { py: false, java: false },
+        { py: false, java: false }
+      ];
+      const savedPy = problems.map((p) => p.pyStarter);
+      const savedJava = problems.map((p) => p.javaStarter);
+
+      const problemNav = document.getElementById('problemNav');
+      const pyEditor = document.getElementById('pyEditor');
+      const javaEditor = document.getElementById('javaEditor');
+      const pyConsole = document.getElementById('pyConsole');
+      const javaConsole = document.getElementById('javaConsole');
+
+      function renderNav() {
+        problemNav.innerHTML = '';
+        let conqueredTotal = 0;
+        problems.forEach((p, idx) => {
+          const st = status[idx];
+          const isConquered = st.py && st.java;
+          if (isConquered) conqueredTotal++;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'prob-tab'
+            + (idx === currentProbIdx ? ' active' : '')
+            + (isConquered ? ' conquered' : '');
+          btn.innerHTML = `
+            <span>${isConquered ? '🏆 ' : ''}${p.shortName}</span>
+            <span class="mini-badges">
+              <span class="lang-pill ${st.py ? 'ok' : ''}">🐍 ${st.py ? '✓' : '•'}</span>
+              <span class="lang-pill ${st.java ? 'ok' : ''}">☕ ${st.java ? '✓' : '•'}</span>
+            </span>
+          `;
+          btn.addEventListener('click', () => {
+            savedPy[currentProbIdx] = pyEditor.value;
+            savedJava[currentProbIdx] = javaEditor.value;
+            selectProblem(idx);
+          });
+          problemNav.appendChild(btn);
+        });
+        document.getElementById('conqueredCount').textContent = conqueredTotal;
+      }
+
+      function updatePaneVisuals() {
+        const st = status[currentProbIdx];
+        const pyPane = document.getElementById('pyPane');
+        const javaPane = document.getElementById('javaPane');
+
+        pyPane.classList.toggle('passed', st.py);
+        javaPane.classList.toggle('passed', st.java);
+
+        document.getElementById('pyBadgeStatus').textContent = st.py ? '✅ ĐÃ ĐẠT' : '';
+        document.getElementById('javaBadgeStatus').textContent = st.java ? '✅ ĐÃ ĐẠT' : '';
+
+        const banner = document.getElementById('probStatusBanner');
+        if (st.py && st.java) {
+          banner.className = 'status-banner st-done';
+          banner.textContent = '🏆 ĐÃ CHINH PHỤC CẢ 2 NGÔN NGỮ (PYTHON + JAVA)!';
+        } else if (st.py || st.java) {
+          banner.className = 'status-banner st-pending';
+          banner.textContent = st.py
+            ? '⚡ Đã xong Python! Hãy hoàn thành nốt màn hình Java bên phải để chinh phục bài này!'
+            : '⚡ Đã xong Java! Hãy hoàn thành nốt màn hình Python bên trái để chinh phục bài này!';
+        } else {
+          banner.className = 'status-banner st-pending';
+          banner.textContent = '⏳ Chưa chinh phục (Cần nộp đúng cả Python & Java)';
+        }
+      }
+
+      function selectProblem(idx) {
+        currentProbIdx = idx;
+        const p = problems[idx];
+        document.getElementById('probTitle').textContent = p.title;
+        document.getElementById('probDesc').innerHTML = p.desc;
+        document.getElementById('tipPython').innerHTML = p.tipPy;
+        document.getElementById('tipJava').innerHTML = p.tipJava;
+
+        pyEditor.value = savedPy[idx];
+        javaEditor.value = savedJava[idx];
+
+        pyConsole.className = 'judge-console';
+        pyConsole.textContent = 'Viết code Python ở khung trên rồi bấm "▶ Nộp & Chấm Python"...';
+        document.getElementById('pyJudgeTag').textContent = status[idx].py ? 'Đã đạt ✅' : 'Chưa nộp';
+
+        javaConsole.className = 'judge-console';
+        javaConsole.textContent = 'Viết code Java ở khung trên rồi bấm "▶ Nộp & Chấm Java"...';
+        document.getElementById('javaJudgeTag').textContent = status[idx].java ? 'Đã đạt ✅' : 'Chưa nộp';
+
+        renderNav();
+        updatePaneVisuals();
+      }
+
+      document.getElementById('resetPyBtn').addEventListener('click', () => {
+        pyEditor.value = problems[currentProbIdx].pyStarter;
+        savedPy[currentProbIdx] = pyEditor.value;
+      });
+
+      document.getElementById('resetJavaBtn').addEventListener('click', () => {
+        javaEditor.value = problems[currentProbIdx].javaStarter;
+        savedJava[currentProbIdx] = javaEditor.value;
+      });
+
+      function checkConquestAfterSubmit() {
+        const st = status[currentProbIdx];
+        renderNav();
+        updatePaneVisuals();
+
+        if (st.py && st.java) {
+          const all3Conquered = status.every((s) => s.py && s.java);
+          shootConfetti(all3Conquered ? 75 : 45);
+          if (all3Conquered) {
+            document.getElementById('grandVictoryModal').classList.add('show');
+          } else {
+            document.getElementById('stageClearTitle').textContent = `CHINH PHỤC ${problems[currentProbIdx].shortName.toUpperCase()}!`;
+            document.getElementById('stageClearMsg').textContent =
+              'Tuyệt vời! Em đã nộp code chính xác trên cả hai ngôn ngữ Python và Java cho thử thách này!';
+            document.getElementById('stageClearModal').classList.add('show');
+          }
+        }
+      }
+
+      // Chấm Python
+      document.getElementById('submitPyBtn').addEventListener('click', () => {
+        savedPy[currentProbIdx] = pyEditor.value;
+        const p = problems[currentProbIdx];
+        const logs = [];
+        let allPassed = true;
+
+        for (let t = 0; t < p.tests.length; t++) {
+          const tc = p.tests[t];
+          const res = executePython(pyEditor.value, tc.inputs);
+          if (res.errors.length > 0) {
+            pyConsole.className = 'judge-console err';
+            pyConsole.textContent = '❌ LỖI CÚ PHÁP PYTHON:\n' + res.errors.join('\n');
+            document.getElementById('pyJudgeTag').textContent = 'Lỗi ❌';
+            playSound('err');
+            return;
+          }
+          const out = res.outputs.join(' | ').trim();
+          const ok = out.toLowerCase().includes(tc.expectContains.toLowerCase());
+          if (!ok) allPassed = false;
+          logs.push(`${ok ? '✅' : '❌'} Test ${t + 1} (Input: ${tc.inputs.join(', ')}) -> Output: "${out}" ${ok ? '' : '(Cần chứa: "' + tc.expectContains + '")'}`);
+        }
+
+        if (allPassed) {
+          pyConsole.className = 'judge-console ok';
+          pyConsole.textContent = '🎉 CHÚC MỪNG! CODE PYTHON VƯỢT QUA TẤT CẢ TEST CASE:\n' + logs.join('\n');
+          document.getElementById('pyJudgeTag').textContent = 'Đạt 3/3 Test ✅';
+          status[currentProbIdx].py = true;
+          playSound('pass');
+          checkConquestAfterSubmit();
+        } else {
+          pyConsole.className = 'judge-console err';
+          pyConsole.textContent = '⚠️ CHƯA ĐẠT HẾT TEST CASE PYTHON:\n' + logs.join('\n');
+          document.getElementById('pyJudgeTag').textContent = 'Chưa đạt ⚠️';
+          playSound('err');
+        }
+      });
+
+      // Chấm Java
+      document.getElementById('submitJavaBtn').addEventListener('click', () => {
+        savedJava[currentProbIdx] = javaEditor.value;
+        const p = problems[currentProbIdx];
+        const logs = [];
+        let allPassed = true;
+
+        for (let t = 0; t < p.tests.length; t++) {
+          const tc = p.tests[t];
+          const res = executeJava(javaEditor.value, tc.inputs);
+          if (res.errors.length > 0) {
+            javaConsole.className = 'judge-console err';
+            javaConsole.textContent = '❌ LỖI BIÊN DỊCH JAVA:\n' + res.errors.join('\n');
+            document.getElementById('javaJudgeTag').textContent = 'Lỗi ❌';
+            playSound('err');
+            return;
+          }
+          const out = res.outputs.join(' | ').trim();
+          const ok = out.toLowerCase().includes(tc.expectContains.toLowerCase());
+          if (!ok) allPassed = false;
+          logs.push(`${ok ? '✅' : '❌'} Test ${t + 1} (Input: ${tc.inputs.join(', ')}) -> Output: "${out}" ${ok ? '' : '(Cần chứa: "' + tc.expectContains + '")'}`);
+        }
+
+        if (allPassed) {
+          javaConsole.className = 'judge-console ok';
+          javaConsole.textContent = '🎉 CHÚC MỪNG! CODE JAVA VƯỢT QUA TẤT CẢ TEST CASE:\n' + logs.join('\n');
+          document.getElementById('javaJudgeTag').textContent = 'Đạt 3/3 Test ✅';
+          status[currentProbIdx].java = true;
+          playSound('pass');
+          checkConquestAfterSubmit();
+        } else {
+          javaConsole.className = 'judge-console err';
+          javaConsole.textContent = '⚠️ CHƯA ĐẠT HẾT TEST CASE JAVA:\n' + logs.join('\n');
+          document.getElementById('javaJudgeTag').textContent = 'Chưa đạt ⚠️';
+          playSound('err');
+        }
+      });
+
+      document.getElementById('nextStageBtn').addEventListener('click', () => {
+        document.getElementById('stageClearModal').classList.remove('show');
+        if (currentProbIdx < problems.length - 1) {
+          selectProblem(currentProbIdx + 1);
+        }
+      });
+
+      document.getElementById('closeGrandBtn').addEventListener('click', () => {
+        document.getElementById('grandVictoryModal').classList.remove('show');
+      });
+
+      // Khởi tạo bài 1
+      selectProblem(0);
+    })();
+  </script>
+</body>
+</html>
+```[cite: 5]

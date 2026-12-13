@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Truy Tìm Vũ Trụ Kho Báu Java</title>
+  <style>
+    :root {
+      --space-bg: radial-gradient(circle at 20% 20%, #1e1b4b 0%, #0f172a 55%, #020617 100%);
+      --java-orange: #f97316;
+      --gold: #facc15;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--space-bg);
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 18px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* OVERLAY MODALS */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+
+    .overlay.show { display: flex; }
+
+    .modal-card {
+      background: linear-gradient(145deg, #1e1b4b, #0f172a);
+      border: 3px solid #facc15;
+      border-radius: 28px;
+      max-width: 580px;
+      width: 100%;
+      padding: 32px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 30px rgba(250, 204, 21, 0.25);
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 2px solid #38bdf8;
+      background: #020617;
+      color: #f8fafc;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 16px 0 8px 0;
+      outline: none;
+      text-align: center;
+    }
+
+    .name-input:focus {
+      border-color: #facc15;
+      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.25);
+    }
+
+    .btn-primary {
+      background: linear-gradient(120deg, #f59e0b, #ea580c);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 24px;
+      font-size: 1.08rem;
+      font-weight: 900;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 12px;
+      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.4);
+      transition: transform 0.15s;
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); }
+    .btn-primary:active { transform: scale(0.97); }
+
+    /* HUD HEADER */
+    .hud-header {
+      background: linear-gradient(120deg, rgba(30, 58, 138, 0.88), rgba(109, 40, 217, 0.88), rgba(194, 65, 12, 0.88));
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: 22px;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .hud-title h1 {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: #fde047;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud-title p {
+      font-size: 0.92rem;
+      color: #e2e8f0;
+      margin-top: 3px;
+    }
+
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      background: rgba(2, 6, 23, 0.65);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timer-pill { border-color: #38bdf8; color: #7dd3fc; }
+    .timer-pill.urgent {
+      border-color: #f43f5e;
+      color: #fda4af;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .btn-sound {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      color: white;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 6-STATION GALAXY MAP */
+    .galaxy-map {
+      background: rgba(15, 23, 42, 0.88);
+      border: 2px solid rgba(56, 189, 248, 0.35);
+      border-radius: 22px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .map-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    .stations-track {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 860px) {
+      .stations-track { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 520px) {
+      .stations-track { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .station-node {
+      background: rgba(30, 41, 59, 0.85);
+      border: 2px solid #334155;
+      border-radius: 16px;
+      padding: 11px 8px;
+      text-align: center;
+      transition: all 0.25s;
+      position: relative;
+    }
+
+    .station-node.current {
+      border-color: #facc15;
+      background: rgba(250, 204, 21, 0.18);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(250, 204, 21, 0.25);
+    }
+
+    .station-node.cleared {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.2);
+    }
+
+    .station-icon {
+      font-size: 1.65rem;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .station-name {
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #f8fafc;
+    }
+
+    .station-type-tag {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .tag-quiz { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
+    .tag-code { background: rgba(249, 115, 22, 0.25); color: #fdba74; }
+
+    .rocket-tag {
+      position: absolute;
+      top: -12px;
+      right: -6px;
+      font-size: 1.25rem;
+      animation: floatRocket 1.4s ease-in-out infinite;
+    }
+
+    @keyframes floatRocket {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* MAIN STAGE CARD */
+    .stage-card {
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 24px;
+      padding: 26px 30px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+      border-top: 7px solid #f97316;
+    }
+
+    .stage-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .station-badge {
+      background: linear-gradient(120deg, #ea580c, #d97706);
+      color: white;
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .shield-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fef2f2;
+      border: 1.5px solid #fecaca;
+      color: #991b1b;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+
+    .sub-progress {
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .code-snippet {
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: 'Consolas', 'Courier New', monospace;
+      padding: 16px 20px;
+      border-radius: 16px;
+      font-size: 0.98rem;
+      line-height: 1.55;
+      margin-bottom: 18px;
+      border-left: 5px solid #38bdf8;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    /* MULTIPLE CHOICE OPTIONS (SINGLE CLICK ONLY) */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+
+    .option-btn {
+      background: #f8fafc;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 14px 18px;
+      text-align: left;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.16s;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: #f97316;
+      background: #fff7ed;
+      transform: translateY(-2px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #e2e8f0;
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct {
+      background: #dcfce7;
+      border-color: #10b981;
+      color: #065f46;
+    }
+
+    .option-btn.correct .option-letter {
+      background: #10b981;
+      color: white;
+    }
+
+    .option-btn.wrong {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #991b1b;
+    }
+
+    .option-btn.wrong .option-letter {
+      background: #ef4444;
+      color: white;
+    }
+
+    /* CODING STATION EDITOR & TEST JUDGE */
+    .coding-workspace {
+      display: none;
+      margin-bottom: 16px;
+    }
+
+    .io-spec-bar {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      font-size: 0.94rem;
+      color: #334155;
+    }
+
+    @media (max-width: 720px) {
+      .io-spec-bar { grid-template-columns: 1fr; }
+    }
+
+    .editor-shell {
+      background: #0f172a;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 3px solid #f97316;
+    }
+
+    .editor-top {
+      background: linear-gradient(90deg, #c2410c, #ea580c);
+      color: white;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.94rem;
+    }
+
+    .btn-ed {
+      border: none;
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn-reset-code { background: rgba(255, 255, 255, 0.22); color: white; }
+    .btn-run-judge { background: #fde047; color: #0f172a; }
+
+    textarea.java-editor {
+      width: 100%;
+      min-height: 250px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: none;
+      padding: 16px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.98rem;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+    }
+
+    .judge-bar {
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 7px 16px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid #334155;
+    }
+
+    .judge-out {
+      background: #020617;
+      color: #94a3b8;
+      font-family: 'Consolas', monospace;
+      padding: 14px 16px;
+      min-height: 120px;
+      white-space: pre-wrap;
+      font-size: 0.9rem;
+      line-height: 1.48;
+    }
+
+    .judge-out.ok { color: #4ade80; background: rgba(16, 185, 129, 0.12); }
+    .judge-out.err { color: #fca5a5; background: rgba(239, 68, 68, 0.14); }
+
+    /* FEEDBACK & FOOTER */
+    .feedback-box {
+      display: none;
+      border-radius: 16px;
+      padding: 15px 18px;
+      margin-bottom: 16px;
+      font-size: 0.96rem;
+      line-height: 1.5;
+      font-weight: 600;
+    }
+
+    .feedback-box.show { display: block; }
+    .feedback-box.ok { background: #dcfce7; border: 2px solid #10b981; color: #065f46; }
+    .feedback-box.err { background: #fef2f2; border: 2px solid #ef4444; color: #991b1b; }
+
+    .stage-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn-next {
+      background: linear-gradient(120deg, #0284c7, #2563eb);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 26px;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      display: none;
+    }
+
+    .btn-next.show { display: inline-flex; align-items: center; gap: 8px; }
+
+    /* RESULT STATS */
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .res-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 12px 8px;
+    }
+
+    .res-val { font-size: 1.45rem; font-weight: 900; color: #facc15; }
+    .res-lbl { font-size: 0.8rem; color: #cbd5e1; margin-top: 2px; }
+
+    .confetti {
+      position: fixed;
+      width: 11px;
+      height: 11px;
+      top: -12px;
+      z-index: 10000;
+      pointer-events: none;
+      animation: fall 2.7s linear forwards;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- MODAL BẮT ĐẦU -->
+  <div id="startModal" class="overlay show">
+    <div class="modal-card">
+      <div style="font-size:3.8rem;">🚀☕🪐💎</div>
+      <h2 style="color:#facc15; font-size:1.68rem; font-weight:900; margin-top:8px;">TRUY TÌM VŨ TRỤ KHO BÁU JAVA</h2>
+      <p style="color:#cbd5e1; margin-top:10px; font-size:0.96rem; line-height:1.55;">
+        Hành trình gồm <strong>6 trạm hành tinh</strong> (<strong>3 trạm Trắc nghiệm</strong> + <strong>3 trạm Lập trình Java: Cơ bản, If, For</strong>) trong <strong>30 phút</strong>.<br>
+        ⚠️ <strong>Luật trạm Trắc nghiệm:</strong> Mỗi trạm có 3 câu hỏi, <strong>chỉ được bấm chọn đáp án 1 lần duy nhất</strong> cho mỗi câu. Nếu trả lời <strong>sai 2 câu</strong> trong cùng 1 trạm, tàu sẽ bị đẩy lùi và phải <strong>vượt lại trạm đó từ câu 1</strong>!
+      </p>
+      <input type="text" id="studentNameInput" class="name-input" placeholder="Nhập họ và tên phi hành gia của em..." maxlength="40" />
+      <div id="nameError" style="color:#fda4af; font-size:0.86rem; font-weight:700; min-height:20px;"></div>
+      <button type="button" id="startTestBtn" class="btn-primary">🔥 Khởi hành vào vũ trụ Java!</button>
+    </div>
+  </div>
+
+  <!-- MODAL BỊ ĐẨY LÙI TRẠM DO SAI 2 CÂU -->
+  <div id="resetStationModal" class="overlay">
+    <div class="modal-card" style="border-color:#f43f5e;">
+      <div style="font-size:3.8rem;">💥🛸🔄</div>
+      <h2 style="color:#fda4af; font-size:1.6rem; font-weight:900; margin-top:8px;">TÀU BỊ ĐẨY LÙI KHỎI TRẠM!</h2>
+      <p id="resetStationMsg" style="color:#e2e8f0; margin:12px 0 18px 0; font-size:1rem; line-height:1.55;">
+        Em đã trả lời sai <strong>2 câu hỏi</strong> tại trạm trắc nghiệm này! Hệ thống phòng thủ đã đẩy tàu trở lại vạch xuất phát của trạm. Hãy bình tĩnh đọc kỹ đề và vượt trạm lại từ câu 1 nhé!
+      </p>
+      <button type="button" id="confirmResetStationBtn" class="btn-primary" style="background:linear-gradient(120deg, #e11d48, #be123c);">
+        🔄 Quay về vượt trạm từ đầu!
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL TỔNG KẾT KHO BÁU -->
+  <div id="endModal" class="overlay">
+    <div class="modal-card">
+      <div style="font-size:4rem;" id="endMedalIcon">🏆💎👑</div>
+      <h2 style="color:#facc15; font-size:1.68rem; font-weight:900; margin-top:6px;">MỞ KHÓA KHO BÁU VŨ TRỤ!</h2>
+      <p id="endPlayerLine" style="color:#e2e8f0; font-size:1.02rem; margin-top:8px; font-weight:700;"></p>
+      <div class="result-stats">
+        <div class="res-box">
+          <div class="res-val" id="resScore">0/100</div>
+          <div class="res-lbl">Điểm tổng kết</div>
+        </div>
+        <div class="res-box">
+          <div class="res-val" id="resGems">0 💎</div>
+          <div class="res-lbl">Đá quý thu thập</div>
+        </div>
+        <div class="res-box">
+          <div class="res-val" id="resTime">00:00</div>
+          <div class="res-lbl">Thời gian hoàn thành</div>
+        </div>
+      </div>
+      <p id="endRankMsg" style="color:#fde68a; font-size:0.98rem; line-height:1.5; margin-bottom:14px;"></p>
+      <button type="button" id="restartBtn" class="btn-primary">🔄 Thử thách lại hành trình mới</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- HUD HEADER -->
+    <div class="hud-header">
+      <div class="hud-title">
+        <h1>🚀 TRUY TÌM VŨ TRỤ KHO BÁU JAVA</h1>
+        <p>Phi hành gia: <strong id="hudStudentName" style="color:#fde047;">Chưa đăng nhập</strong> • 3 Trạm Trắc Nghiệm + 3 Trạm Lập Trình</p>
+      </div>
+      <div class="hud-stats">
+        <div class="stat-pill">💎 Đá quý: <span id="hudGems" style="color:#facc15;">0</span></div>
+        <div class="stat-pill">⭐ Điểm: <span id="hudScore" style="color:#4ade80;">0</span>/100</div>
+        <div class="stat-pill timer-pill" id="timerPill">⏱️ <span id="hudTimer">30:00</span></div>
+        <button type="button" id="soundBtn" class="btn-sound">🔊 Âm thanh</button>
+      </div>
+    </div>
+
+    <!-- 6-STATION GALAXY MAP -->
+    <div class="galaxy-map">
+      <div class="map-top">
+        <span>🌌 BẢN ĐỒ 6 TRẠM HÀNH TINH JAVA</span>
+        <span id="mapProgressText">Trạm 1 / 6</span>
+      </div>
+      <div class="stations-track" id="stationsTrack"></div>
+    </div>
+
+    <!-- ACTIVE STATION CARD -->
+    <div class="stage-card">
+      <div class="stage-meta">
+        <span class="station-badge" id="stationBadge">🪐 Trạm 1</span>
+        <span class="sub-progress" id="subProgressBadge">Câu 1 / 3</span>
+        <span class="shield-box" id="shieldBadge">🛡️ Sai trong trạm: 0 / 2 (Sai 2 câu quay lại đầu trạm)</span>
+      </div>
+
+      <div class="question-text" id="questionText"></div>
+      <div class="code-snippet" id="codeSnippet" style="display:none;"></div>
+
+      <!-- KHU VỰC TRẮC NGHIỆM -->
+      <div class="options-grid" id="optionsGrid"></div>
+
+      <!-- KHU VỰC LẬP TRÌNH JAVA -->
+      <div class="coding-workspace" id="codingWorkspace">
+        <div class="io-spec-bar">
+          <div id="codeInputSpec"></div>
+          <div id="codeOutputSpec"></div>
+        </div>
+        <div class="editor-shell">
+          <div class="editor-top">
+            <span>☕ TRÌNH SOẠN THẢO &amp; CHẤM CODE JAVA</span>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn-ed btn-reset-code" id="resetCodeBtn">🔄 Đặt lại khung</button>
+              <button type="button" class="btn-ed btn-run-judge" id="runJudgeBtn">▶ Nộp &amp; Chấm bài Java</button>
+            </div>
+          </div>
+          <textarea id="javaEditor" class="java-editor" spellcheck="false"></textarea>
+          <div class="judge-bar">
+            <span>🧪 Kết quả chạy thử Test Cases</span>
+            <span id="judgeTag">Chưa nộp</span>
+          </div>
+          <div id="judgeOut" class="judge-out">Viết code Java ở khung trên rồi bấm "▶ Nộp &amp; Chấm bài Java"...</div>
+        </div>
+      </div>
+
+      <!-- PHẢN HỒI -->
+      <div class="feedback-box" id="feedbackBox"></div>
+
+      <div class="stage-footer">
+        <span style="font-size:0.88rem; color:#64748b; font-weight:700;" id="footerNote">
+          ⚠️ Mỗi câu trắc nghiệm chỉ được bấm chọn đáp án 1 lần duy nhất!
+        </span>
+        <button type="button" id="nextBtn" class="btn-next">Tiếp tục ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // ==================== 1. DỮ LIỆU 6 TRẠM (3 TRẮC NGHIỆM x 3 CÂU + 3 LẬP TRÌNH: CƠ BẢN, IF, FOR) ====================
+      const stations = [
+        // TRẠM 1: TRẮC NGHIỆM (3 CÂU)
+        {
+          id: 0,
+          type: 'quiz',
+          shortName: 'Trạm 1: Sao Thủy',
+          shortTag: 'Trắc nghiệm (3 câu)',
+          title: '☿️ Trạm 1: Sao Thủy Khởi Động (Trắc nghiệm 3 câu)',
+          icon: '☿️',
+          pointsPerItem: 5,
+          gemsPerItem: 5,
+          questions: [
+            {
+              q: 'Câu 1: Lệnh nào sau đây dùng để in dòng chữ "Xin chao Java!" ra màn hình và tự động xuống dòng?',
+              code: null,
+              options: [
+                'print("Xin chao Java!");',
+                'System.out.println("Xin chao Java!");',
+                'system.out.print("Xin chao Java!");',
+                'Console.WriteLine("Xin chao Java!");'
+              ],
+              correctIndex: 1,
+              explain: 'Trong Java, System.out.println(...); (chữ System viết hoa chữ S) dùng để in và xuống dòng.'
+            },
+            {
+              q: 'Câu 2: Đoạn chương trình Java dưới đây báo lỗi vì thiếu ký tự nào ở cuối câu lệnh in?',
+              code: `public class TauVuTru {
+    public static void main(String[] args) {
+        System.out.println("San sang cat canh!")
+    }
+}`,
+              options: [
+                'Thiếu dấu hai chấm (:)',
+                'Thiếu dấu ngoặc vuông ]',
+                'Thiếu dấu chấm phẩy (;)',
+                'Thiếu dấu thăng (#)'
+              ],
+              correctIndex: 2,
+              explain: 'Mọi câu lệnh thực thi trong Java bắt buộc kết thúc bằng dấu chấm phẩy (;).'
+            },
+            {
+              q: 'Câu 3: Phương thức chính làm điểm bắt đầu chạy của mọi chương trình Java có tên là gì?',
+              code: null,
+              options: [
+                'start()',
+                'main',
+                'begin()',
+                'runProgram()'
+              ],
+              correctIndex: 1,
+              explain: 'Chương trình Java luôn bắt đầu thực thi từ phương thức public static void main(String[] args).'
+            }
+          ]
+        },
+
+        // TRẠM 2: LẬP TRÌNH 1 — CƠ BẢN (NHẬP / XUẤT / PHÉP TOÁN)
+        {
+          id: 1,
+          type: 'code',
+          shortName: 'Trạm 2: Sao Kim',
+          shortTag: 'Lập trình: Cơ bản',
+          title: '🪐 Trạm 2: Sao Kim Năng Lượng (Lập trình Cơ bản)',
+          icon: '🪐',
+          points: 18,
+          gems: 20,
+          q: 'Viết chương trình Java nhập vào 2 số nguyên <code>a</code> và <code>b</code> (số năng lượng thu được ở 2 khu vực). Hãy tính và in ra màn hình <strong>tổng năng lượng</strong> <code>a + b</code>.',
+          inputSpec: '<strong>📥 Dữ liệu vào:</strong> 2 số nguyên <code>a</code> và <code>b</code> đọc bằng <code>Scanner</code>.',
+          outputSpec: '<strong>📤 Kết quả ra:</strong> In ra một số nguyên duy nhất là tổng <code>a + b</code>.',
+          starterCode: `import java.util.Scanner;
+
+public class Tram2CoBan {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        
+        // Nhập a, b và in ra tổng a + b:
+        
+    }
+}`,
+          tests: [
+            { inputs: ['15', '25'], expectContains: '40' },
+            { inputs: ['32', '18'], expectContains: '50' },
+            { inputs: ['9', '7'], expectContains: '16' }
+          ]
+        },
+
+        // TRẠM 3: TRẮC NGHIỆM (3 CÂU)
+        {
+          id: 2,
+          type: 'quiz',
+          shortName: 'Trạm 3: Trái Đất',
+          shortTag: 'Trắc nghiệm (3 câu)',
+          title: '🌍 Trạm 3: Trái Đất Biến & Điều Kiện (Trắc nghiệm 3 câu)',
+          icon: '🌍',
+          pointsPerItem: 5,
+          gemsPerItem: 5,
+          questions: [
+            {
+              q: 'Câu 1: Toán tử nào trong Java dùng để kiểm tra hai giá trị số nguyên có BẰNG NHAU hay không trong câu lệnh if?',
+              code: null,
+              options: [
+                '=',
+                '==',
+                '!=',
+                '<='
+              ],
+              correctIndex: 1,
+              explain: 'Dấu == dùng để so sánh bằng nhau, còn dấu = là phép gán giá trị.'
+            },
+            {
+              q: 'Câu 2: Đoạn code Java dưới đây in ra kết quả gì?',
+              code: `int diem = 85;
+if (diem >= 80) {
+    System.out.println("Dat");
+} else {
+    System.out.println("Chua dat");
+}`,
+              options: [
+                'Chua dat',
+                'Dat',
+                '85',
+                'Báo lỗi cú pháp'
+              ],
+              correctIndex: 1,
+              explain: 'Vì diem = 85 thỏa mãn điều kiện diem >= 80 nên nhánh if chạy và in ra "Dat".'
+            },
+            {
+              q: 'Câu 3: Trong Java, phép chia hai số nguyên int dưới đây cho kết quả là bao nhiêu?',
+              code: `int x = 19;
+int y = 4;
+System.out.println(x / y);`,
+              options: [
+                '4.75',
+                '3',
+                '4',
+                '5'
+              ],
+              correctIndex: 2,
+              explain: 'Chia hai biến int trong Java sẽ lấy phần thương nguyên: 19 / 4 = 4.'
+            }
+          ]
+        },
+
+        // TRẠM 4: LẬP TRÌNH 2 — RẼ NHÁNH IF / ELSE
+        {
+          id: 3,
+          type: 'code',
+          shortName: 'Trạm 4: Sao Hỏa',
+          shortTag: 'Lập trình: If / Else',
+          title: '🔴 Trạm 4: Sao Hỏa Kiểm Tra Nhiên Liệu (Lập trình If / Else)',
+          icon: '🔴',
+          points: 18,
+          gems: 20,
+          q: 'Tàu vũ trụ cần ít nhất <strong>50</strong> đơn vị nhiên liệu để cất cánh. Viết chương trình Java nhập vào số nguyên <code>nhienLieu</code> từ bàn phím: nếu <code>nhienLieu >= 50</code> thì in ra <code>Du nhien lieu</code>, ngược lại thì in ra <code>Thieu nhien lieu</code>.',
+          inputSpec: '<strong>📥 Dữ liệu vào:</strong> 1 số nguyên <code>nhienLieu</code>.',
+          outputSpec: '<strong>📤 Kết quả ra:</strong> In ra <code>Du nhien lieu</code> hoặc <code>Thieu nhien lieu</code>.',
+          starterCode: `import java.util.Scanner;
+
+public class Tram4KiemTraIf {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        
+        // Nhập nhienLieu, dùng if / else để kiểm tra >= 50:
+        
+    }
+}`,
+          tests: [
+            { inputs: ['75'], expectContains: 'Du nhien lieu' },
+            { inputs: ['50'], expectContains: 'Du nhien lieu' },
+            { inputs: ['30'], expectContains: 'Thieu nhien lieu' }
+          ]
+        },
+
+        // TRẠM 5: TRẮC NGHIỆM (3 CÂU)
+        {
+          id: 4,
+          type: 'quiz',
+          shortName: 'Trạm 5: Sao Mộc',
+          shortTag: 'Trắc nghiệm (3 câu)',
+          title: '🟠 Trạm 5: Sao Mộc Vòng Lặp For (Trắc nghiệm 3 câu)',
+          icon: '🟠',
+          pointsPerItem: 5,
+          gemsPerItem: 5,
+          questions: [
+            {
+              q: 'Câu 1: Vòng lặp for dưới đây thực hiện bao nhiêu lần lặp?',
+              code: `for (int i = 1; i <= 5; i++) {
+    System.out.println(i);
+}`,
+              options: [
+                '4 lần',
+                '5 lần',
+                '6 lần',
+                '1 lần'
+              ],
+              correctIndex: 1,
+              explain: 'Biến i chạy lần lượt qua các giá trị 1, 2, 3, 4, 5 nên vòng lặp chạy đúng 5 lần.'
+            },
+            {
+              q: 'Câu 2: Đoạn mã Java dưới đây in ra tổng S bằng bao nhiêu?',
+              code: `int s = 0;
+for (int i = 1; i <= 4; i++) {
+    s = s + i;
+}
+System.out.println(s);`,
+              options: [
+                '6',
+                '10',
+                '4',
+                '15'
+              ],
+              correctIndex: 1,
+              explain: 'Tổng S = 1 + 2 + 3 + 4 = 10.'
+            },
+            {
+              q: 'Câu 3: Trong cấu trúc vòng lặp for (int i = 1; i <= n; i++), câu lệnh i++ có ý nghĩa gì?',
+              code: null,
+              options: [
+                'Giảm giá trị biến i đi 1 sau mỗi vòng lặp',
+                'Tăng giá trị biến i lên 1 sau mỗi vòng lặp',
+                'Nhân đôi giá trị biến i',
+                'Kết thúc ngay vòng lặp'
+              ],
+              correctIndex: 1,
+              explain: 'Toán tử i++ làm tăng giá trị của biến đếm i thêm 1 đơn vị sau mỗi lần lặp.'
+            }
+          ]
+        },
+
+        // TRẠM 6: LẬP TRÌNH 3 — VÒNG LẶP FOR
+        {
+          id: 5,
+          type: 'code',
+          shortName: 'Trạm 6: Kho Báu',
+          shortTag: 'Lập trình: For',
+          title: '💎 Trạm 6: Kho Báu Thiên Hà — Tổng Năng Lượng (Lập trình For)',
+          icon: '💎',
+          points: 19,
+          gems: 30,
+          q: 'Để mở khóa Kho Báu Vũ Trụ, em cần tính tổng các số nguyên từ <code>1</code> đến <code>n</code> (<code>1 + 2 + ... + n</code>). Viết chương trình Java nhập vào số nguyên dương <code>n</code> và dùng vòng lặp <code>for</code> để tính và in ra tổng đó.',
+          inputSpec: '<strong>📥 Dữ liệu vào:</strong> 1 số nguyên dương <code>n</code>.',
+          outputSpec: '<strong>📤 Kết quả ra:</strong> In ra tổng các số từ 1 đến n.',
+          starterCode: `import java.util.Scanner;
+
+public class Tram6VongLapFor {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        
+        // Nhập n, dùng vòng lặp for tính tổng từ 1 đến n và in ra:
+        
+    }
+}`,
+          tests: [
+            { inputs: ['5'], expectContains: '15' },
+            { inputs: ['10'], expectContains: '55' },
+            { inputs: ['4'], expectContains: '10' }
+          ]
+        }
+      ];
+
+      // ==================== 2. TRÌNH BIÊN DỊCH & CHẤM CODE JAVA MINI (HỖ TRỢ BIẾN, IF/ELSE, FOR) ====================
+      function evalJavaExpr(expr, vars) {
+        let e = expr.trim();
+        const names = Object.keys(vars).sort((a, b) => b.length - a.length);
+        for (const name of names) {
+          const val = typeof vars[name] === 'string' ? JSON.stringify(vars[name]) : vars[name];
+          e = e.replace(new RegExp('\\b' + name + '\\b', 'g'), val);
+        }
+        if (/[^0-9+\-*/%().\s"'a-zA-ZÀ-ỹ_:,!?<>=!&|]/.test(e)) {
+          throw new Error('Biểu thức Java không hợp lệ: ' + expr);
+        }
+        return Function('"use strict"; return (' + e + ');')();
+      }
+
+      function findMatchingBrace(str, openIdx) {
+        let depth = 0;
+        for (let k = openIdx; k < str.length; k++) {
+          if (str[k] === '{') depth++;
+          else if (str[k] === '}') {
+            depth--;
+            if (depth === 0) return k;
+          }
+        }
+        return -1;
+      }
+
+      function executeJava(code, presetInputs) {
+        const errors = [];
+        const outputs = [];
+        const vars = {};
+        const varTypes = {};
+        const inputQueue = [...presetInputs];
+
+        const cleanLines = code.split('\n').map((l) => l.replace(/\/\/.*$/, '').trim());
+        const fullText = cleanLines.join('\n');
+
+        if (!fullText.includes('public static void main')) {
+          return { errors: ['Thiếu khung chương trình chính: public static void main(String[] args)'], outputs: [] };
+        }
+
+        let braces = 0;
+        for (const ch of fullText) {
+          if (ch === '{') braces++;
+          if (ch === '}') braces--;
+        }
+        if (braces !== 0) {
+          return { errors: ['Số dấu ngoặc nhọn mở { và đóng } chưa khớp nhau!'], outputs: [] };
+        }
+
+        const mainStart = fullText.indexOf('public static void main');
+        const bodyOpen = fullText.indexOf('{', mainStart);
+        const bodyClose = findMatchingBrace(fullText, bodyOpen);
+        if (bodyOpen === -1 || bodyClose === -1) {
+          return { errors: ['Không tìm thấy khối lệnh { ... } của hàm main!'], outputs: [] };
+        }
+        const mainBody = fullText.slice(bodyOpen + 1, bodyClose).trim();
+
+        let scannerVar = null;
+        let loopGuard = 0;
+
+        function evalJavaIntAware(rhs) {
+          const divMatch = rhs.trim().match(/^([a-zA-Z_]\w*|\d+)\s*\/\s*([a-zA-Z_]\w*|\d+)$/);
+          if (divMatch) {
+            const left = divMatch[1];
+            const right = divMatch[2];
+            const leftIsInt = /^\d+$/.test(left) || varTypes[left] === 'int';
+            const rightIsInt = /^\d+$/.test(right) || varTypes[right] === 'int';
+            if (leftIsInt && rightIsInt) {
+              const lVal = /^\d+$/.test(left) ? Number(left) : vars[left];
+              const rVal = /^\d+$/.test(right) ? Number(right) : vars[right];
+              return Math.trunc(lVal / rVal);
+            }
+          }
+          return evalJavaExpr(rhs, vars);
+        }
+
+        function runSingleStatement(stmt) {
+          if (!stmt) return;
+
+          // Scanner
+          const scMatch = stmt.match(/^Scanner\s+([a-zA-Z_]\w*)\s*=\s*new\s+Scanner\s*\(\s*System\.in\s*\)$/);
+          if (scMatch) {
+            scannerVar = scMatch[1];
+            return;
+          }
+
+          // System.out.println / print
+          if (/^system\.out\.print/i.test(stmt) && !stmt.startsWith('System.')) {
+            throw new Error('Chữ "System" phải viết hoa chữ S đầu tiên nhé!');
+          }
+          const printMatch = stmt.match(/^System\.out\.(println|print)\s*\((.*)\)$/);
+          if (printMatch) {
+            const mode = printMatch[1];
+            const arg = printMatch[2].trim();
+            const val = arg === '' ? '' : String(evalJavaIntAware(arg));
+            if (mode === 'println') outputs.push(val);
+            else {
+              if (outputs.length === 0) outputs.push(val);
+              else outputs[outputs.length - 1] += val;
+            }
+            return;
+          }
+
+          // String declaration
+          const strMatch = stmt.match(/^String\s+([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+          if (strMatch) {
+            const vName = strMatch[1];
+            const rhs = strMatch[2].trim();
+            varTypes[vName] = 'String';
+            if (scannerVar && (rhs === `${scannerVar}.nextLine()` || rhs === `${scannerVar}.next()`)) {
+              vars[vName] = inputQueue.length > 0 ? String(inputQueue.shift()) : '';
+            } else {
+              vars[vName] = String(evalJavaExpr(rhs, vars));
+            }
+            return;
+          }
+
+          // int / double declaration
+          const declMatch = stmt.match(/^(int|double)\s+([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+          if (declMatch) {
+            const type = declMatch[1];
+            const vName = declMatch[2];
+            const rhs = declMatch[3].trim();
+            varTypes[vName] = type;
+            if (scannerVar && (rhs === `${scannerVar}.nextInt()` || rhs === `${scannerVar}.nextDouble()`)) {
+              const rawIn = inputQueue.length > 0 ? inputQueue.shift() : '0';
+              vars[vName] = type === 'int' ? Math.trunc(Number(rawIn)) : Number(rawIn);
+            } else {
+              const computed = Number(evalJavaIntAware(rhs));
+              vars[vName] = type === 'int' ? Math.trunc(computed) : computed;
+            }
+            return;
+          }
+
+          // i++ hoặc ++i hoặc i--
+          const incMatch = stmt.match(/^([a-zA-Z_]\w*)\s*\+\+$/) || stmt.match(/^\+\+\s*([a-zA-Z_]\w*)$/);
+          if (incMatch) {
+            const vName = incMatch[1];
+            if (!(vName in vars)) throw new Error('Biến chưa được khai báo: ' + vName);
+            vars[vName] = Number(vars[vName]) + 1;
+            return;
+          }
+          const decMatch = stmt.match(/^([a-zA-Z_]\w*)\s*--$/) || stmt.match(/^--\s*([a-zA-Z_]\w*)$/);
+          if (decMatch) {
+            const vName = decMatch[1];
+            if (!(vName in vars)) throw new Error('Biến chưa được khai báo: ' + vName);
+            vars[vName] = Number(vars[vName]) - 1;
+            return;
+          }
+
+          // Compound assignment: s += i, s -= i, s *= i
+          const compAssignMatch = stmt.match(/^([a-zA-Z_]\w*)\s*(\+=|-=|\*=|\/=|%=)\s*(.+)$/);
+          if (compAssignMatch) {
+            const vName = compAssignMatch[1];
+            const op = compAssignMatch[2];
+            const rhsVal = Number(evalJavaIntAware(compAssignMatch[3]));
+            if (!(vName in vars)) throw new Error('Biến chưa được khai báo: ' + vName);
+            if (op === '+=') vars[vName] += rhsVal;
+            else if (op === '-=') vars[vName] -= rhsVal;
+            else if (op === '*=') vars[vName] *= rhsVal;
+            else if (op === '/=') vars[vName] = varTypes[vName] === 'int' ? Math.trunc(vars[vName] / rhsVal) : vars[vName] / rhsVal;
+            else if (op === '%=') vars[vName] %= rhsVal;
+            if (varTypes[vName] === 'int') vars[vName] = Math.trunc(vars[vName]);
+            return;
+          }
+
+          // Standard assignment: x = ...
+          const assignMatch = stmt.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+          if (assignMatch) {
+            const vName = assignMatch[1];
+            const rhs = assignMatch[2].trim();
+            if (!(vName in vars)) throw new Error('Biến chưa được khai báo: ' + vName);
+            if (scannerVar && (rhs === `${scannerVar}.nextInt()` || rhs === `${scannerVar}.nextDouble()`)) {
+              const rawIn = inputQueue.length > 0 ? inputQueue.shift() : '0';
+              vars[vName] = varTypes[vName] === 'int' ? Math.trunc(Number(rawIn)) : Number(rawIn);
+            } else if (varTypes[vName] === 'String') {
+              vars[vName] = String(evalJavaExpr(rhs, vars));
+            } else {
+              const computed = Number(evalJavaIntAware(rhs));
+              vars[vName] = varTypes[vName] === 'int' ? Math.trunc(computed) : computed;
+            }
+            return;
+          }
+
+          throw new Error('Không hiểu câu lệnh Java: ' + stmt + ';');
+        }
+
+        function executeBlock(blockStr) {
+          let idx = 0;
+          while (idx < blockStr.length) {
+            while (idx < blockStr.length && /\s/.test(blockStr[idx])) idx++;
+            if (idx >= blockStr.length) break;
+
+            const rest = blockStr.slice(idx);
+
+            // 1. Câu lệnh if (...) { ... } [else { ... }]
+            const ifHeader = rest.match(/^if\s*\(([^)]+)\)\s*\{/);
+            if (ifHeader) {
+              const condStr = ifHeader[1];
+              const openPos = idx + ifHeader[0].length - 1;
+              const closePos = findMatchingBrace(blockStr, openPos);
+              if (closePos === -1) throw new Error('Thiếu dấu đóng ngoặc nhọn } cho khối lệnh if!');
+              const ifBody = blockStr.slice(openPos + 1, closePos);
+              idx = closePos + 1;
+
+              let elseBody = null;
+              const afterIf = blockStr.slice(idx);
+              const elseHeader = afterIf.match(/^\s*else\s*\{/);
+              if (elseHeader) {
+                const elseOpen = idx + elseHeader[0].length - 1;
+                const elseClose = findMatchingBrace(blockStr, elseOpen);
+                if (elseClose === -1) throw new Error('Thiếu dấu đóng ngoặc nhọn } cho khối lệnh else!');
+                elseBody = blockStr.slice(elseOpen + 1, elseClose);
+                idx = elseClose + 1;
+              }
+
+              const condResult = Boolean(evalJavaExpr(condStr, vars));
+              if (condResult) {
+                executeBlock(ifBody);
+              } else if (elseBody !== null) {
+                executeBlock(elseBody);
+              }
+              continue;
+            }
+
+            // 2. Vòng lặp for (init; cond; step) { ... }
+            const forHeader = rest.match(/^for\s*\(([^;]+);([^;]+);([^)]+)\)\s*\{/);
+            if (forHeader) {
+              const initStmt = forHeader[1].trim();
+              const condStr = forHeader[2].trim();
+              const stepStmt = forHeader[3].trim();
+              const openPos = idx + forHeader[0].length - 1;
+              const closePos = findMatchingBrace(blockStr, openPos);
+              if (closePos === -1) throw new Error('Thiếu dấu đóng ngoặc nhọn } cho vòng lặp for!');
+              const forBody = blockStr.slice(openPos + 1, closePos);
+              idx = closePos + 1;
+
+              runSingleStatement(initStmt);
+              while (Boolean(evalJavaExpr(condStr, vars))) {
+                loopGuard++;
+                if (loopGuard > 10000) {
+                  throw new Error('Vòng lặp chạy quá 10.000 lần (kiểm tra lại điều kiện dừng vòng lặp for nhé)!');
+                }
+                executeBlock(forBody);
+                runSingleStatement(stepStmt);
+              }
+              continue;
+            }
+
+            // 3. Câu lệnh đơn kết thúc bằng dấu ;
+            const semiIdx = blockStr.indexOf(';', idx);
+            if (semiIdx === -1) {
+              throw new Error('Thiếu dấu chấm phẩy (;) ở cuối câu lệnh: ' + blockStr.slice(idx, idx + 45));
+            }
+            const stmt = blockStr.slice(idx, semiIdx).trim();
+            idx = semiIdx + 1;
+            runSingleStatement(stmt);
+          }
+        }
+
+        try {
+          executeBlock(mainBody);
+        } catch (err) {
+          errors.push(err.message);
+        }
+
+        if (errors.length === 0 && outputs.length === 0) {
+          errors.push('Em chưa dùng lệnh System.out.println(...) để in kết quả ra màn hình!');
+        }
+
+        return { errors, outputs };
+      }
+
+      // ==================== 3. ÂM THANH & PHÁO GIẤY ====================
+      let soundEnabled = true;
+      document.getElementById('soundBtn').addEventListener('click', function () {
+        soundEnabled = !soundEnabled;
+        this.textContent = soundEnabled ? '🔊 Âm thanh' : '🔇 Tắt tiếng';
+      });
+
+      function playTone(type) {
+        if (!soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          if (type === 'ok') {
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.09);
+              gain.gain.setValueAtTime(0.16, ctx.currentTime + i * 0.09);
+              gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.09 + 0.3);
+              osc.connect(gain); gain.connect(ctx.destination);
+              osc.start(ctx.currentTime + i * 0.09);
+              osc.stop(ctx.currentTime + i * 0.09 + 0.32);
+            });
+          } else {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(200, ctx.currentTime);
+            osc.frequency.linearRampToValueAtTime(140, ctx.currentTime + 0.22);
+            gain.gain.setValueAtTime(0.13, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(); osc.stop(ctx.currentTime + 0.25);
+          }
+        } catch (e) {}
+      }
+
+      function launchConfetti(amount) {
+        const colors = ['#facc15', '#38bdf8', '#f97316', '#10b981', '#a855f7', '#f43f5e'];
+        for (let i = 0; i < (amount || 45); i++) {
+          const el = document.createElement('div');
+          el.className = 'confetti';
+          el.style.left = Math.random() * 100 + 'vw';
+          el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          el.style.animationDuration = (1.6 + Math.random() * 1.4) + 's';
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 3200);
+        }
+      }
+
+      // ==================== 4. ĐIỀU KHIỂN TRẠNG THÁI 6 TRẠM ====================
+      let studentName = '';
+      let stationIdx = 0;
+      let subQIdx = 0;
+      let wrongInCurrentStation = 0;
+      let stationEarnedPoints = 0;
+      let stationEarnedGems = 0;
+      let questionAnswered = false;
+
+      let totalScore = 0;
+      let totalGems = 0;
+      const stationCleared = new Array(stations.length).fill(false);
+
+      const TOTAL_SECONDS = 30 * 60;
+      let remainingSeconds = TOTAL_SECONDS;
+      let timerInterval = null;
+      let testActive = false;
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function startTimer() {
+        clearInterval(timerInterval);
+        remainingSeconds = TOTAL_SECONDS;
+        document.getElementById('hudTimer').textContent = formatTime(remainingSeconds);
+        document.getElementById('timerPill').classList.remove('urgent');
+
+        timerInterval = setInterval(() => {
+          if (!testActive) return;
+          remainingSeconds--;
+          document.getElementById('hudTimer').textContent = formatTime(Math.max(0, remainingSeconds));
+          if (remainingSeconds <= 180) {
+            document.getElementById('timerPill').classList.add('urgent');
+          }
+          if (remainingSeconds <= 0) {
+            clearInterval(timerInterval);
+            finishGame(true);
+          }
+        }, 1000);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (testActive && document.hidden) {
+          const fb = document.getElementById('feedbackBox');
+          fb.className = 'feedback-box show err';
+          fb.innerHTML = '⚠️ <strong>Cảnh báo phi hành gia:</strong> Em vừa rời khỏi màn hình nhiệm vụ! Hãy tập trung hoàn thành bài kiểm tra nhé.';
+        }
+      });
+
+      function updateHud() {
+        document.getElementById('hudScore').textContent = totalScore + stationEarnedPoints;
+        document.getElementById('hudGems').textContent = totalGems + stationEarnedGems;
+      }
+
+      function renderGalaxyMap() {
+        const track = document.getElementById('stationsTrack');
+        track.innerHTML = '';
+        stations.forEach((st, idx) => {
+          const node = document.createElement('div');
+          node.className = 'station-node'
+            + (idx === stationIdx ? ' current' : '')
+            + (stationCleared[idx] ? ' cleared' : '');
+          node.innerHTML = `
+            ${idx === stationIdx ? '<span class="rocket-tag">🚀</span>' : ''}
+            <span class="station-icon">${stationCleared[idx] ? '✅' : st.icon}</span>
+            <div class="station-name">${st.shortName}</div>
+            <span class="station-type-tag ${st.type === 'quiz' ? 'tag-quiz' : 'tag-code'}">
+              ${st.shortTag}
+            </span>
+          `;
+          track.appendChild(node);
+        });
+        document.getElementById('mapProgressText').textContent = `Trạm ${stationIdx + 1} / ${stations.length}`;
+      }
+
+      function startStation(idx) {
+        stationIdx = idx;
+        subQIdx = 0;
+        wrongInCurrentStation = 0;
+        stationEarnedPoints = 0;
+        stationEarnedGems = 0;
+        updateHud();
+        renderStationStep();
+      }
+
+      function renderStationStep() {
+        questionAnswered = false;
+        const st = stations[stationIdx];
+        document.getElementById('stationBadge').textContent = st.title;
+
+        const feedbackBox = document.getElementById('feedbackBox');
+        feedbackBox.className = 'feedback-box';
+        feedbackBox.innerHTML = '';
+
+        const nextBtn = document.getElementById('nextBtn');
+        nextBtn.classList.remove('show');
+
+        const optionsGrid = document.getElementById('optionsGrid');
+        const codingWorkspace = document.getElementById('codingWorkspace');
+        const codeSnippet = document.getElementById('codeSnippet');
+        const shieldBadge = document.getElementById('shieldBadge');
+        const subProgressBadge = document.getElementById('subProgressBadge');
+
+        if (st.type === 'quiz') {
+          const item = st.questions[subQIdx];
+          subProgressBadge.textContent = `Câu ${subQIdx + 1} / ${st.questions.length}`;
+          shieldBadge.style.display = 'flex';
+          shieldBadge.textContent = `🛡️ Sai trong trạm: ${wrongInCurrentStation} / 2 (Sai 2 câu quay về đầu trạm)`;
+          document.getElementById('footerNote').textContent = '⚠️ Chỉ được bấm chọn đáp án 1 lần duy nhất cho mỗi câu!';
+
+          document.getElementById('questionText').innerHTML = item.q;
+          if (item.code) {
+            codeSnippet.style.display = 'block';
+            codeSnippet.textContent = item.code;
+          } else {
+            codeSnippet.style.display = 'none';
+          }
+
+          codingWorkspace.style.display = 'none';
+          optionsGrid.style.display = 'grid';
+          optionsGrid.innerHTML = '';
+
+          const letters = ['A', 'B', 'C', 'D'];
+          item.options.forEach((optText, optIdx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'option-btn';
+            btn.innerHTML = `<span class="option-letter">${letters[optIdx]}</span><span>${escapeHtml(optText)}</span>`;
+            btn.addEventListener('click', () => handleQuizSingleClick(btn, optIdx));
+            optionsGrid.appendChild(btn);
+          });
+        } else {
+          subProgressBadge.textContent = st.shortTag;
+          shieldBadge.style.display = 'none';
+          document.getElementById('footerNote').textContent = '💻 Viết code Java hoàn chỉnh và vượt qua toàn bộ Test Cases để mở đường!';
+
+          document.getElementById('questionText').innerHTML = st.q;
+          codeSnippet.style.display = 'none';
+          optionsGrid.style.display = 'none';
+          codingWorkspace.style.display = 'block';
+
+          document.getElementById('codeInputSpec').innerHTML = st.inputSpec;
+          document.getElementById('codeOutputSpec').innerHTML = st.outputSpec;
+          document.getElementById('javaEditor').value = st.starterCode;
+          document.getElementById('judgeTag').textContent = 'Chưa nộp';
+          document.getElementById('judgeOut').className = 'judge-out';
+          document.getElementById('judgeOut').textContent = 'Viết code Java ở khung trên rồi bấm "▶ Nộp & Chấm bài Java"...';
+        }
+
+        renderGalaxyMap();
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      // CHỈ ĐƯỢC BẤM CHỌN ĐÁP ÁN 1 LẦN DUY NHẤT; SAI 2 CÂU QUAY VỀ ĐẦU TRẠM
+      function handleQuizSingleClick(btnEl, chosenIdx) {
+        if (questionAnswered) return;
+        questionAnswered = true;
+
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach((b) => (b.disabled = true));
+
+        const st = stations[stationIdx];
+        const item = st.questions[subQIdx];
+        const feedbackBox = document.getElementById('feedbackBox');
+        const nextBtn = document.getElementById('nextBtn');
+
+        if (chosenIdx === item.correctIndex) {
+          btnEl.classList.add('correct');
+          stationEarnedPoints += st.pointsPerItem;
+          stationEarnedGems += st.gemsPerItem;
+          updateHud();
+          playTone('ok');
+
+          feedbackBox.className = 'feedback-box show ok';
+          feedbackBox.innerHTML = `✅ <strong>Chính xác! (+${st.pointsPerItem} điểm, +${st.gemsPerItem} 💎)</strong><br>${item.explain}`;
+        } else {
+          btnEl.classList.add('wrong');
+          wrongInCurrentStation++;
+          document.getElementById('shieldBadge').textContent =
+            `🛡️ Sai trong trạm: ${wrongInCurrentStation} / 2 (Sai 2 câu quay về đầu trạm)`;
+          playTone('err');
+
+          if (wrongInCurrentStation >= 2) {
+            feedbackBox.className = 'feedback-box show err';
+            feedbackBox.innerHTML = `💥 <strong>Sai câu thứ 2 trong trạm!</strong><br>${item.explain}<br>Tàu vũ trụ buộc phải quay về vạch xuất phát của trạm này!`;
+            setTimeout(() => {
+              document.getElementById('resetStationMsg').innerHTML =
+                `Em đã trả lời sai <strong>2 câu hỏi</strong> tại <strong>${st.shortName}</strong>! Theo luật thử thách, tàu phải quay về <strong>vượt trạm lại từ câu 1</strong> (điểm của trạm này được tính lại từ đầu).`;
+              document.getElementById('resetStationModal').classList.add('show');
+            }, 900);
+            return;
+          } else {
+            feedbackBox.className = 'feedback-box show err';
+            feedbackBox.innerHTML = `❌ <strong>Chưa chính xác! (Đã dùng lượt chọn duy nhất — Sai 1/2 câu)</strong><br>${item.explain}<br>⚠️ Lưu ý: Nếu sai thêm 1 câu nữa trong trạm này, em sẽ phải quay về đầu trạm!`;
+          }
+        }
+
+        if (subQIdx < st.questions.length - 1) {
+          nextBtn.textContent = `Sang câu ${subQIdx + 2} / ${st.questions.length} ➔`;
+        } else {
+          nextBtn.textContent = `🎉 Hoàn thành ${st.shortName} — Tới trạm tiếp theo ➔`;
+        }
+        nextBtn.classList.add('show');
+      }
+
+      document.getElementById('confirmResetStationBtn').addEventListener('click', () => {
+        document.getElementById('resetStationModal').classList.remove('show');
+        startStation(stationIdx);
+      });
+
+      // CHẤM TRẠM LẬP TRÌNH JAVA
+      document.getElementById('resetCodeBtn').addEventListener('click', () => {
+        const st = stations[stationIdx];
+        if (st.type === 'code') {
+          document.getElementById('javaEditor').value = st.starterCode;
+        }
+      });
+
+      function checkTestCase(outText, tc) {
+        const lowerOut = outText.toLowerCase();
+        if (tc.expectAll) {
+          return tc.expectAll.every((token) => lowerOut.includes(token.toLowerCase()));
+        }
+        return lowerOut.includes(tc.expectContains.toLowerCase());
+      }
+
+      document.getElementById('runJudgeBtn').addEventListener('click', () => {
+        const st = stations[stationIdx];
+        if (st.type !== 'code') return;
+
+        const code = document.getElementById('javaEditor').value;
+        const judgeOut = document.getElementById('judgeOut');
+        const judgeTag = document.getElementById('judgeTag');
+        const feedbackBox = document.getElementById('feedbackBox');
+        const nextBtn = document.getElementById('nextBtn');
+
+        // Kiểm tra từ khóa bắt buộc theo dạng bài của trạm (if hoặc for)
+        if (stationIdx === 3 && !/\bif\s*\(/.test(code)) {
+          judgeOut.className = 'judge-out err';
+          judgeOut.textContent = '⚠️ Trạm 4 yêu cầu sử dụng câu lệnh rẽ nhánh if / else để kiểm tra điều kiện nhiên liệu!';
+          judgeTag.textContent = 'Thiếu lệnh if ⚠️';
+          playTone('err');
+          return;
+        }
+        if (stationIdx === 5 && !/\bfor\s*\(/.test(code)) {
+          judgeOut.className = 'judge-out err';
+          judgeOut.textContent = '⚠️ Trạm 6 yêu cầu sử dụng vòng lặp for để tính tổng từ 1 đến n!';
+          judgeTag.textContent = 'Thiếu lệnh for ⚠️';
+          playTone('err');
+          return;
+        }
+
+        const logs = [];
+        let allPassed = true;
+
+        for (let t = 0; t < st.tests.length; t++) {
+          const tc = st.tests[t];
+          const res = executeJava(code, tc.inputs);
+          if (res.errors.length > 0) {
+            judgeOut.className = 'judge-out err';
+            judgeOut.textContent = '❌ LỖI BIÊN DỊCH JAVA:\n' + res.errors.join('\n');
+            judgeTag.textContent = 'Lỗi ❌';
+            playTone('err');
+            return;
+          }
+          const out = res.outputs.join(' | ').trim();
+          const ok = checkTestCase(out, tc);
+          if (!ok) allPassed = false;
+          logs.push(`${ok ? '✅' : '❌'} Test ${t + 1} (Input: ${tc.inputs.join(', ')}) -> Output: "${out}"`);
+        }
+
+        if (allPassed) {
+          judgeOut.className = 'judge-out ok';
+          judgeOut.textContent = '🎉 CHÚC MỪNG! CODE JAVA VƯỢT QUA TẤT CẢ TEST CASE:\n' + logs.join('\n');
+          judgeTag.textContent = 'Đạt 3/3 Test ✅';
+
+          if (!questionAnswered) {
+            questionAnswered = true;
+            stationEarnedPoints = st.points;
+            stationEarnedGems = st.gems;
+            updateHud();
+            launchConfetti(40);
+          }
+
+          playTone('ok');
+          feedbackBox.className = 'feedback-box show ok';
+          feedbackBox.innerHTML = `🚀 <strong>Vượt trạm lập trình thành công! (+${st.points} điểm, +${st.gems} 💎)</strong>`;
+
+          nextBtn.textContent = stationIdx === stations.length - 1
+            ? '🏆 Mở Kho Báu Vũ Trụ!'
+            : `🚀 Bay tới ${stations[stationIdx + 1].shortName} ➔`;
+          nextBtn.classList.add('show');
+        } else {
+          judgeOut.className = 'judge-out err';
+          judgeOut.textContent = '⚠️ CHƯA ĐẠT HẾT TEST CASE:\n' + logs.join('\n');
+          judgeTag.textContent = 'Chưa đạt ⚠️';
+          playTone('err');
+        }
+      });
+
+      // CHUYỂN CÂU / CHUYỂN TRẠM
+      document.getElementById('nextBtn').addEventListener('click', () => {
+        const st = stations[stationIdx];
+        if (st.type === 'quiz' && subQIdx < st.questions.length - 1) {
+          subQIdx++;
+          renderStationStep();
+          return;
+        }
+
+        totalScore += stationEarnedPoints;
+        totalGems += stationEarnedGems;
+        stationEarnedPoints = 0;
+        stationEarnedGems = 0;
+        stationCleared[stationIdx] = true;
+        updateHud();
+
+        if (stationIdx < stations.length - 1) {
+          startStation(stationIdx + 1);
+        } else {
+          finishGame(false);
+        }
+      });
+
+      function finishGame(isTimeout) {
+        testActive = false;
+        clearInterval(timerInterval);
+
+        const finalScore = totalScore + stationEarnedPoints;
+        const finalGems = totalGems + stationEarnedGems;
+        const elapsed = TOTAL_SECONDS - Math.max(0, remainingSeconds);
+
+        document.getElementById('resScore').textContent = `${finalScore}/100`;
+        document.getElementById('resGems').textContent = `${finalGems} 💎`;
+        document.getElementById('resTime').textContent = formatTime(elapsed);
+
+        document.getElementById('endPlayerLine').textContent = isTimeout
+          ? `⏰ Hết giờ! Phi hành gia: ${studentName}`
+          : `🚀 Phi hành gia: ${studentName}`;
+
+        let rankText = '';
+        if (finalScore >= 90) {
+          document.getElementById('endMedalIcon').textContent = '👑💎🏆';
+          rankText = 'Danh hiệu: ĐẠI ĐÔ ĐỐC VŨ TRỤ JAVA! Em đã chinh phục xuất sắc cả trắc nghiệm lẫn thực hành Cơ bản, If và For!';
+        } else if (finalScore >= 70) {
+          document.getElementById('endMedalIcon').textContent = '🥇🚀✨';
+          rankText = 'Danh hiệu: CƠ TRƯỞNG TÀU KHÔNG GIAN! Thành tích rất tốt, tiếp tục phát huy nhé!';
+        } else {
+          document.getElementById('endMedalIcon').textContent = '🛸⭐🔭';
+          rankText = 'Danh hiệu: NHÀ THÁM HIỂM TẬP SỰ! Em đã vượt qua các trạm vũ trụ Java!';
+        }
+        document.getElementById('endRankMsg').textContent = rankText;
+
+        launchConfetti(80);
+        playTone('ok');
+        document.getElementById('endModal').classList.add('show');
+      }
+
+      // KHỞI ĐỘNG & CHƠI LẠI
+      function initFullRun() {
+        totalScore = 0;
+        totalGems = 0;
+        stationCleared.fill(false);
+        testActive = true;
+        startTimer();
+        startStation(0);
+      }
+
+      document.getElementById('startTestBtn').addEventListener('click', () => {
+        const val = document.getElementById('studentNameInput').value.trim();
+        if (!val) {
+          document.getElementById('nameError').textContent = '⚠️ Vui lòng nhập họ và tên của em trước khi khởi hành!';
+          return;
+        }
+        studentName = val;
+        document.getElementById('hudStudentName').textContent = studentName;
+        document.getElementById('startModal').classList.remove('show');
+        initFullRun();
+      });
+
+      document.getElementById('studentNameInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('startTestBtn').click();
+      });
+
+      document.getElementById('restartBtn').addEventListener('click', () => {
+        document.getElementById('endModal').classList.remove('show');
+        initFullRun();
+      });
+    })();
+  </script>
+</body>
+</html>
